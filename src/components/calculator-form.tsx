@@ -149,11 +149,8 @@ export default function CalculatorForm({ onCalculate, onReset }: CalculatorFormP
   }, [onCalculate]);
 
   useEffect(() => {
-    const subscription = watch((values, { name }) => {
-      // Only recalculate if a relevant field changes
-      if (name?.endsWith('Price') || name === 'length' || name === 'width' || name === 'ledBulbs' || name === 'decorativeBulbs' || name === 'rivets' || name === 'superNails' || name === 'silicone' || name === 'extra') {
-         calculateMaterials(values as z.infer<typeof formSchema>);
-      }
+    const subscription = watch(() => {
+      calculateMaterials(getValues());
     });
     // Fire once on initial load
     calculateMaterials(getValues());
@@ -280,3 +277,5 @@ export default function CalculatorForm({ onCalculate, onReset }: CalculatorFormP
     </Card>
   );
 }
+
+    
