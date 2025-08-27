@@ -234,8 +234,8 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
     const featureAreaPerimeterFt = featureArea && (featureArea.width ?? 0) > 0 && (featureArea.height ?? 0) > 0 && useLed
       ? 2 * (featureArea.width! + featureArea.height!)
       : 0;
-
-    const ledStripMeters = Math.round(featureAreaPerimeterFt / 3.281);
+      
+    const ledStripMeters = Math.ceil((featureAreaPerimeterFt) * 0.3048);
     
     const featureAreaCost = values.featureArea?.cost || 0;
     const laborCost = values.laborCost || 0;
@@ -542,121 +542,121 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
             </AccordionItem>
 
              <AccordionItem value="item-3">
-              <AccordionTrigger>Feature Area, TV &amp; Lighting</AccordionTrigger>
-              <AccordionContent className="space-y-6 pt-4">
-                <div className="space-y-4 p-2 border rounded-md">
-                   <FormLabel>Feature Area</FormLabel>
-                  <div className="grid grid-cols-2 gap-4">
-                     <FormField control={control} name="featureArea.width" render={({ field }) => (<FormItem><FormLabel>Width (ft)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} /></FormControl></FormItem>)} />
-                     <FormField control={control} name="featureArea.height" render={({ field }) => (<FormItem><FormLabel>Height (ft)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} /></FormControl></FormItem>)} />
+                <AccordionTrigger>Feature Area, TV &amp; Lighting</AccordionTrigger>
+                <AccordionContent className="space-y-6 pt-4">
+                  <div className="space-y-4 p-4 border rounded-md">
+                    <FormLabel>Feature Area</FormLabel>
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField control={control} name="featureArea.width" render={({ field }) => (<FormItem><FormLabel>Width (ft)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} /></FormControl></FormItem>)} />
+                      <FormField control={control} name="featureArea.height" render={({ field }) => (<FormItem><FormLabel>Height (ft)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} /></FormControl></FormItem>)} />
+                    </div>
+                    <FormField control={control} name="featureArea.color" render={({ field }) => (<FormItem><FormLabel>Texture</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="black-gold">Black Gold Marble</SelectItem><SelectItem value="white-gold">White Gold Marble</SelectItem><SelectItem value="white-blue-gold">White Blue Gold</SelectItem><SelectItem value="white-dark-gold">White Dark Gold</SelectItem></SelectContent></Select></FormItem>)} />
+                    <FormField control={control} name="featureArea.cost" render={({ field }) => (<FormItem><FormLabel>Material Cost</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} step="0.01" /></FormControl></FormItem>)} />
+                    <FormField
+                        control={control}
+                        name="featureArea.blur"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-center justify-between rounded-lg pt-2">
+                            <FormLabel>Blur Background</FormLabel>
+                            <FormControl>
+                              <Switch
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={control}
+                        name="featureArea.subtract"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-center justify-between rounded-lg">
+                            <FormLabel>Subtract Area</FormLabel>
+                            <FormControl>
+                              <Switch
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
                   </div>
-                   <FormField control={control} name="featureArea.color" render={({ field }) => (<FormItem><FormLabel>Texture</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="black-gold">Black Gold Marble</SelectItem><SelectItem value="white-gold">White Gold Marble</SelectItem><SelectItem value="white-blue-gold">White Blue Gold</SelectItem><SelectItem value="white-dark-gold">White Dark Gold</SelectItem></SelectContent></Select></FormItem>)} />
-                   <FormField control={control} name="featureArea.cost" render={({ field }) => (<FormItem><FormLabel>Material Cost</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} step="0.01" /></FormControl></FormItem>)} />
-                   <FormField
-                      control={control}
-                      name="featureArea.blur"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg pt-2">
-                          <FormLabel>Blur Background</FormLabel>
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={control}
-                      name="featureArea.subtract"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg">
-                          <FormLabel>Subtract Area</FormLabel>
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                </div>
-                <div className="space-y-4 p-2 border rounded-md">
-                   <div className="flex items-center justify-between">
-                     <FormLabel>TV Preview</FormLabel>
-                     <FormField
-                        control={control}
-                        name="tv.enabled"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Switch
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                              />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                   </div>
-                   { useTv && (
-                    <FormField
-                      control={control}
-                      name="tv.size"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>TV Size (Diagonal)</FormLabel>
-                          <Select onValueChange={(value) => field.onChange(+value)} defaultValue={String(field.value)}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select a TV size" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="32">32 inches</SelectItem>
-                              <SelectItem value="42">42 inches</SelectItem>
-                              <SelectItem value="50">50 inches</SelectItem>
-                              <SelectItem value="55">55 inches</SelectItem>
-                              <SelectItem value="65">65 inches</SelectItem>
-                              <SelectItem value="75">75 inches</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                   )}
-                 </div>
-                 <div className="space-y-4 p-2 border rounded-md">
-                   <div className="flex items-center justify-between">
-                     <FormLabel>LED Lighting (for Feature Area)</FormLabel>
-                     <FormField
-                        control={control}
-                        name="useLed"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Switch
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                              />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                   </div>
-                   { useLed && (
-                    <>
-                      <div className="grid grid-cols-2 gap-4">
-                        <FormField control={control} name="ledStripPricePerMeter" render={({ field }) => (<FormItem><FormLabel>Price/Meter</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} step="0.01" /></FormControl></FormItem>)} />
-                        <FormField control={control} name="ledColor" render={({ field }) => (<FormItem><FormLabel>LED Color</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="warm-white">Warm White</SelectItem><SelectItem value="cool-white">Cool White</SelectItem></SelectContent></Select></FormItem>)} />
+                  <div className="space-y-4 p-4 border rounded-md">
+                      <div className="flex items-center justify-between">
+                        <FormLabel>TV Preview</FormLabel>
+                        <FormField
+                          control={control}
+                          name="tv.enabled"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <Switch
+                                  checked={field.value}
+                                  onCheckedChange={field.onChange}
+                                />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
                       </div>
-                    </>
-                   )}
-                 </div>
-              </AccordionContent>
+                      { useTv && (
+                        <FormField
+                          control={control}
+                          name="tv.size"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>TV Size (Diagonal)</FormLabel>
+                              <Select onValueChange={(value) => field.onChange(+value)} defaultValue={String(field.value)}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select a TV size" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="32">32 inches</SelectItem>
+                                  <SelectItem value="42">42 inches</SelectItem>
+                                  <SelectItem value="50">50 inches</SelectItem>
+                                  <SelectItem value="55">55 inches</SelectItem>
+                                  <SelectItem value="65">65 inches</SelectItem>
+                                  <SelectItem value="75">75 inches</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      )}
+                  </div>
+                  <div className="space-y-4 p-4 border rounded-md">
+                      <div className="flex items-center justify-between">
+                        <FormLabel>LED Lighting (for Feature Area)</FormLabel>
+                        <FormField
+                          control={control}
+                          name="useLed"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <Switch
+                                  checked={field.value}
+                                  onCheckedChange={field.onChange}
+                                />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      { useLed && (
+                        <>
+                          <div className="grid grid-cols-2 gap-4">
+                            <FormField control={control} name="ledStripPricePerMeter" render={({ field }) => (<FormItem><FormLabel>Price/Meter</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} step="0.01" /></FormControl></FormItem>)} />
+                            <FormField control={control} name="ledColor" render={({ field }) => (<FormItem><FormLabel>LED Color</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="warm-white">Warm White</SelectItem><SelectItem value="cool-white">Cool White</SelectItem></SelectContent></Select></FormItem>)} />
+                          </div>
+                        </>
+                      )}
+                  </div>
+                </AccordionContent>
              </AccordionItem>
              <AccordionItem value="item-4">
               <AccordionTrigger>Labor Cost</AccordionTrigger>
