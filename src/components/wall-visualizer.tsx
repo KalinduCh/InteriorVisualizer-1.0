@@ -38,10 +38,10 @@ const featureAreaTextureMap = {
 };
 
 const marbleSheetImageMap = {
-    'marble-1': 'https://i.postimg.cc/NGRM2QGZ/image.png',
-    'marble-2': 'https://i.postimg.cc/W1MR4wzN/image.png',
-    'marble-3': 'https://i.postimg.cc/Y0GzSkKm/image.png',
-    'marble-4': 'https://i.postimg.cc/PqYp5Ttt/image.png',
+    'marble-1': 'https://i.postimg.cc/zvv67Cg7/marble-1.jpg',
+    'marble-2': 'https://i.postimg.cc/tTXLZQRL/marble-2.jpg',
+    'marble-3': 'https://i.postimg.cc/LXNGjCnh/marble-3.jpg',
+    'marble-4': 'https://i.postimg.cc/rpGBwFT1/marble-4.jpg',
     'marble-5': 'https://i.postimg.cc/cCGxZ4C0/image.png',
     'marble-6': 'https://i.postimg.cc/y8P8vNqM/image.png',
 }
@@ -207,3 +207,5 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
     </div>
   );
 }
+
+    
