@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from "react";
+import Image from "next/image";
 import { WallDesignerCalculationResults } from "@/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -29,12 +30,21 @@ const panelVeinMap = {
     'light-brown': 'bg-[linear-gradient(105deg,transparent_0%,transparent_48%,#a16207_50%,transparent_52%,transparent_100%)] opacity-30',
 }
 
-const featureAreaColorMap = {
+const featureAreaTextureMap = {
     'black-gold': "bg-gray-800 border-gray-600 bg-[linear-gradient(145deg,transparent_20%,rgba(0,0,0,0.8)_20.2%,rgba(0,0,0,0.8)_29.8%,transparent_30%),linear-gradient(35deg,transparent_30%,rgba(212,175,55,0.6)_30.2%,rgba(212,175,55,0.8)_35.1%,transparent_35.5%),linear-gradient(35deg,transparent_60%,rgba(212,175,55,0.6)_60.2%,rgba(212,175,55,0.8)_65.1%,transparent_65.5%),radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.1)_0%,rgba(255,255,255,0)_80%)]",
     'white-gold': "bg-gray-50 border-gray-300 bg-[linear-gradient(145deg,transparent_20%,rgba(100,100,100,0.8)_20.1%,rgba(10,10,10,0.9)_29.9%,transparent_30.1%),linear-gradient(35deg,transparent_30%,rgba(212,175,55,0.6)_30.2%,rgba(212,175,55,0.8)_35.1%,transparent_35.5%),linear-gradient(35deg,transparent_60%,rgba(212,175,55,0.6)_60.2%,rgba(212,175,55,0.8)_65.1%,transparent_65.5%),radial-gradient(circle_at_20%_80%,rgba(0,0,0,0.2)_0%,rgba(0,0,0,0)_50%)]",
     'white-blue-gold': "bg-white border-blue-200 bg-[repeating-linear-gradient(45deg,_transparent,_transparent_80px,_rgba(218,165,32,0.5)_82px,_transparent_85px),repeating-linear-gradient(60deg,_transparent,_transparent_100px,_rgba(30,144,255,0.3)_102px,_transparent_105px)] mix-blend-multiply",
     'white-dark-gold': "bg-gray-200 border-yellow-700 bg-[repeating-linear-gradient(45deg,_transparent,_transparent_100px,_rgba(184,134,11,0.6)_102px,_transparent_105px),repeating-linear-gradient(70deg,_transparent,_transparent_70px,_rgba(160,82,45,0.3)_72px,_transparent_75px)] mix-blend-multiply"
 };
+
+const marbleSheetImageMap = {
+    'marble-1': 'https://i.postimg.cc/NGRM2QGZ/image.png',
+    'marble-2': 'https://i.postimg.cc/W1MR4wzN/image.png',
+    'marble-3': 'https://i.postimg.cc/Y0GzSkKm/image.png',
+    'marble-4': 'https://i.postimg.cc/PqYp5Ttt/image.png',
+    'marble-5': 'https://i.postimg.cc/cCGxZ4C0/image.png',
+    'marble-6': 'https://i.postimg.cc/y8P8vNqM/image.png',
+}
 
 const ledGlowMap = {
     'warm-white': 'shadow-[0_0_25px_8px_rgba(255,214,148,0.6)]',
@@ -112,6 +122,9 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
 
   const featureAreaWidth = hasFeatureArea ? (featureArea.width! / wallWidth) * 100 : 0;
   const featureAreaHeight = hasFeatureArea ? (featureArea.height! / wallHeight) * 100 : 0;
+  
+  const featureAreaStyle = hasFeatureArea && featureArea.designType === 'texture' && featureArea.texture ? featureAreaTextureMap[featureArea.texture] : '';
+  const featureAreaImage = hasFeatureArea && featureArea.designType === 'marble-sheet' && featureArea.marbleSheet ? marbleSheetImageMap[featureArea.marbleSheet] : null;
 
   const showTv = tv?.enabled && tv.size;
 
@@ -168,11 +181,12 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
                        }}
                     >
                       <div className={cn(
-                          "h-full w-full rounded-lg border-2 relative",
-                          featureArea.color && featureAreaColorMap[featureArea.color],
+                          "h-full w-full rounded-lg border-2 relative overflow-hidden",
+                          featureArea.designType === 'texture' && featureAreaStyle,
                           featureArea.blur && 'backdrop-blur-sm bg-opacity-50',
                           hasLed && ledColor && ledGlowMap[ledColor]
                       )}>
+                        {featureAreaImage && <Image src={featureAreaImage} alt="Marble Sheet" layout="fill" objectFit="cover" />}
                         {!showTv && <Tv2 className="w-1/3 h-1/3 text-gray-400/50 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />}
                       </div>
                        {/* TV inside Feature Area */}

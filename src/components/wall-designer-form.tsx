@@ -32,7 +32,9 @@ const panelSchema = z.object({
 const featureAreaSchema = z.object({
   width: z.coerce.number().min(0).default(0),
   height: z.coerce.number().min(0).default(0),
-  color: z.enum(['black-gold', 'white-gold', 'white-blue-gold', 'white-dark-gold']).default('black-gold'),
+  designType: z.enum(['texture', 'marble-sheet']).default('texture'),
+  texture: z.enum(['black-gold', 'white-gold', 'white-blue-gold', 'white-dark-gold']).default('black-gold'),
+  marbleSheet: z.enum(['marble-1', 'marble-2', 'marble-3', 'marble-4', 'marble-5', 'marble-6']).default('marble-1'),
   blur: z.boolean().default(true),
   cost: z.coerce.number().min(0).default(0),
   subtract: z.boolean().default(false),
@@ -168,7 +170,7 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
       ledColor: 'warm-white',
       useLed: false,
       laborCost: 0,
-      featureArea: { width: 5, height: 3, color: 'black-gold', blur: true, cost: 0, subtract: false },
+      featureArea: { width: 5, height: 3, designType: 'marble-sheet', texture: 'black-gold', marbleSheet: 'marble-1', blur: true, cost: 0, subtract: false },
       tv: { enabled: true, size: 55 },
       designStyle: 'solid',
       primaryColor: 'teak',
@@ -232,10 +234,10 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
     const rollPlugs = clips;
     
     const featureAreaPerimeterFt = featureArea && (featureArea.width ?? 0) > 0 && (featureArea.height ?? 0) > 0 && useLed
-      ? 2 * (featureArea.width! + featureArea.height!)
+      ? 2 * ((featureArea.width ?? 0) + (featureArea.height ?? 0))
       : 0;
       
-    const ledStripMeters = Math.ceil((featureAreaPerimeterFt) * 0.3048);
+    const ledStripMeters = Math.ceil(featureAreaPerimeterFt * 0.3048);
     
     const featureAreaCost = values.featureArea?.cost || 0;
     const laborCost = values.laborCost || 0;
@@ -303,6 +305,7 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
   const designStyle = watch('designStyle');
   const useLed = watch('useLed');
   const useTv = watch('tv.enabled');
+  const featureAreaDesignType = watch('featureArea.designType');
 
   return (
     <Card className="shadow-lg">
@@ -550,7 +553,35 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
                       <FormField control={control} name="featureArea.width" render={({ field }) => (<FormItem><FormLabel>Width (ft)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} /></FormControl></FormItem>)} />
                       <FormField control={control} name="featureArea.height" render={({ field }) => (<FormItem><FormLabel>Height (ft)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} /></FormControl></FormItem>)} />
                     </div>
-                    <FormField control={control} name="featureArea.color" render={({ field }) => (<FormItem><FormLabel>Texture</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="black-gold">Black Gold Marble</SelectItem><SelectItem value="white-gold">White Gold Marble</SelectItem><SelectItem value="white-blue-gold">White Blue Gold</SelectItem><SelectItem value="white-dark-gold">White Dark Gold</SelectItem></SelectContent></Select></FormItem>)} />
+                     <FormField
+                      control={control}
+                      name="featureArea.designType"
+                      render={({ field }) => (
+                        <FormItem className="space-y-3">
+                          <FormLabel>Design Type</FormLabel>
+                          <FormControl>
+                            <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4">
+                              <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="texture" /></FormControl><FormLabel className="font-normal">Texture</FormLabel></FormItem>
+                              <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="marble-sheet" /></FormControl><FormLabel className="font-normal">Marble Sheet</FormLabel></FormItem>
+                            </RadioGroup>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    {featureAreaDesignType === 'texture' && (
+                      <FormField control={control} name="featureArea.texture" render={({ field }) => (<FormItem><FormLabel>Texture</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="black-gold">Black Gold Marble</SelectItem><SelectItem value="white-gold">White Gold Marble</SelectItem><SelectItem value="white-blue-gold">White Blue Gold</SelectItem><SelectItem value="white-dark-gold">White Dark Gold</SelectItem></SelectContent></Select></FormItem>)} />
+                    )}
+                    {featureAreaDesignType === 'marble-sheet' && (
+                       <FormField control={control} name="featureArea.marbleSheet" render={({ field }) => (<FormItem><FormLabel>Marble Sheet</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent>
+                        <SelectItem value="marble-1">Marble Design 1</SelectItem>
+                        <SelectItem value="marble-2">Marble Design 2</SelectItem>
+                        <SelectItem value="marble-3">Marble Design 3</SelectItem>
+                        <SelectItem value="marble-4">Marble Design 4</SelectItem>
+                        <SelectItem value="marble-5">Marble Design 5</SelectItem>
+                        <SelectItem value="marble-6">Marble Design 6</SelectItem>
+                       </SelectContent></Select></FormItem>)} />
+                    )}
                     <FormField control={control} name="featureArea.cost" render={({ field }) => (<FormItem><FormLabel>Material Cost</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} step="0.01" /></FormControl></FormItem>)} />
                     <FormField
                         control={control}

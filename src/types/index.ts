@@ -36,10 +36,16 @@ export type Panel = {
   color: PanelColor;
 };
 
+export type FeatureAreaTexture = 'black-gold' | 'white-gold' | 'white-blue-gold' | 'white-dark-gold';
+export type MarbleSheet = 'marble-1' | 'marble-2' | 'marble-3' | 'marble-4' | 'marble-5' | 'marble-6';
+
+
 export type FeatureArea = {
   width?: number;
   height?: number;
-  color?: 'black-gold' | 'white-gold' | 'white-blue-gold' | 'white-dark-gold';
+  designType?: 'texture' | 'marble-sheet';
+  texture?: FeatureAreaTexture;
+  marbleSheet?: MarbleSheet;
   blur?: boolean;
   cost?: number;
   subtract?: boolean;
