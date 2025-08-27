@@ -631,7 +631,7 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
                  </div>
                  <div className="space-y-4 p-2 border rounded-md">
                    <div className="flex items-center justify-between">
-                     <FormLabel>LED Lighting</FormLabel>
+                     <FormLabel>LED Lighting (for Feature Area)</FormLabel>
                      <FormField
                         control={control}
                         name="useLed"
@@ -675,7 +675,3 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
     </Card>
   );
 }
-
-    
-
-    

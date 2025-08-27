@@ -51,6 +51,26 @@ const getTvDimensionsInFeet = (diagonalInches: number) => {
     };
 };
 
+const TvComponent = ({ size, containerWidthFt, containerHeightFt }: { size: number, containerWidthFt: number, containerHeightFt: number }) => {
+    const { widthFt, heightFt } = getTvDimensionsInFeet(size);
+    const tvDimensions = {
+        widthPercent: (widthFt / containerWidthFt) * 100,
+        heightPercent: (heightFt / containerHeightFt) * 100,
+    };
+
+    return (
+        <div 
+            className="bg-black rounded-sm border-2 border-gray-700 flex items-center justify-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+            style={{
+                width: `${tvDimensions.widthPercent}%`,
+                height: `${tvDimensions.heightPercent}%`,
+            }}
+        >
+            <span className="text-white/50 text-xs md:text-sm">{size}" TV</span>
+        </div>
+    );
+};
+
 export default function WallVisualizer({ results }: WallVisualizerProps) {
   const [zoom, setZoom] = useState(1);
   
@@ -93,15 +113,7 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
   const featureAreaWidth = hasFeatureArea ? (featureArea.width! / wallWidth) * 100 : 0;
   const featureAreaHeight = hasFeatureArea ? (featureArea.height! / wallHeight) * 100 : 0;
 
-  const showTv = tv?.enabled && tv.size && hasFeatureArea;
-  let tvDimensions = { widthPercent: 0, heightPercent: 0 };
-  if (showTv) {
-      const { widthFt, heightFt } = getTvDimensionsInFeet(tv.size!);
-      tvDimensions = {
-          widthPercent: (widthFt / featureArea.width!) * 100,
-          heightPercent: (heightFt / featureArea.height!) * 100,
-      };
-  }
+  const showTv = tv?.enabled && tv.size;
 
   return (
     <div className="mb-8 w-full">
@@ -124,6 +136,7 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
         >
           <Card className="relative overflow-hidden h-full w-full border">
             <CardContent className="p-0 h-full w-full bg-muted/30 flex flex-row relative">
+                {/* Wall Panels */}
                 {panels.map((panel, index) => {
                     const panelStyle = {
                         width: `${panelWidthPercentage}%`,
@@ -135,6 +148,8 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
                         </div>
                     )
                 })}
+                
+                {/* Panel Joint Line */}
                 {showJoint && (
                   <div 
                     className="absolute left-0 w-full h-px bg-red-500 opacity-70"
@@ -142,6 +157,8 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
                     title={`Joint at ${PANEL_HEIGHT_FT} ft`}
                   />
                 )}
+                
+                {/* Feature Area */}
                 {hasFeatureArea && (
                     <div
                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-lg"
@@ -151,29 +168,20 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
                        }}
                     >
                       <div className={cn(
-                          "h-full w-full rounded-lg border-2",
+                          "h-full w-full rounded-lg border-2 relative",
                           featureArea.color && featureAreaColorMap[featureArea.color],
                           featureArea.blur && 'backdrop-blur-sm bg-opacity-50',
                           hasLed && ledColor && ledGlowMap[ledColor]
                       )}>
-                          <div className="w-full h-full flex items-center justify-center relative">
-                               {showTv ? (
-                                   <div 
-                                       className="bg-black rounded-sm border-2 border-gray-700 flex items-center justify-center"
-                                       style={{
-                                           width: `${tvDimensions.widthPercent}%`,
-                                           height: `${tvDimensions.heightPercent}%`,
-                                       }}
-                                   >
-                                      <span className="text-white/50 text-xs md:text-sm">{tv.size}" TV</span>
-                                   </div>
-                               ) : (
-                                  <Tv2 className="w-1/3 h-1/3 text-gray-400/50" />
-                               )}
-                          </div>
+                        {!showTv && <Tv2 className="w-1/3 h-1/3 text-gray-400/50 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />}
                       </div>
+                       {/* TV inside Feature Area */}
+                      {showTv && hasFeatureArea && <TvComponent size={tv.size!} containerWidthFt={featureArea.width!} containerHeightFt={featureArea.height!} />}
                     </div>
                 )}
+
+                {/* TV on Main Wall (if no feature area) */}
+                {showTv && !hasFeatureArea && <TvComponent size={tv.size!} containerWidthFt={wallWidth} containerHeightFt={wallHeight} />}
             </CardContent>
           </Card>
         </div>
