@@ -2,7 +2,7 @@
 import type { WallDesignerCalculationResults } from "@/types";
 import ResultCard from "./result-card";
 import WallDesignerListItem from "./wall-designer-list-item";
-import { CircleDollarSign, Cog, LayoutPanelLeft, Lightbulb, Package, Pin, Tv, HardHat, Construction } from "lucide-react";
+import { CircleDollarSign, Cog, LayoutPanelLeft, Lightbulb, Package, Pin, Tv, HardHat, Construction, CaseUpper } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function WallDesignerResults({ results }: { results: WallDesignerCalculationResults | null }) {
@@ -17,6 +17,7 @@ export default function WallDesignerResults({ results }: { results: WallDesigner
   const hasFeatureArea = results.featureArea && (results.featureArea.width ?? 0) > 0 && (results.featureArea.height ?? 0) > 0;
   const hasLed = results.ledStripMeters > 0;
   const hasLabor = results.laborCost && results.laborCost > 0;
+  const hasCupboards = results.cupboards && results.cupboards.length > 0;
 
   const materials = [
     { name: `Fluted Panels (${results.panelType})`, quantity: results.panelsNeeded, unit: "panels", description: "Accounts for cutting & waste", icon: <LayoutPanelLeft className="w-6 h-6 text-primary" />, cost: results.panelsCost },
@@ -35,6 +36,20 @@ export default function WallDesignerResults({ results }: { results: WallDesigner
   if (hasFeatureArea) {
     materials.push({ name: "Feature Area", quantity: 1, unit: "area", description: `${results.featureArea.width}ft x ${results.featureArea.height}ft`, icon: <Tv className="w-6 h-6 text-primary" />, cost: results.featureAreaCost });
   }
+  
+  if (hasCupboards) {
+      results.cupboards.forEach((cupboard, index) => {
+          materials.push({
+              name: `Cupboard ${index + 1}`,
+              quantity: 1,
+              unit: "unit",
+              description: `${cupboard.width}ft x ${cupboard.height}ft`,
+              icon: <CaseUpper className="w-6 h-6 text-primary" />,
+              cost: cupboard.cost
+          })
+      })
+  }
+
   if (hasLabor) {
     materials.push({ name: "Labor", quantity: 1, unit: "cost", description: "Estimated labor charges", icon: <HardHat className="w-6 h-6 text-primary" />, cost: results.laborCost });
   }

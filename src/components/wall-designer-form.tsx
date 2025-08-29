@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { WallDesignerCalculationResults, Panel, CustomPatternSegment } from "@/types";
+import type { WallDesignerCalculationResults, Panel, CustomPatternSegment, Cupboard } from "@/types";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
@@ -50,6 +50,21 @@ const customPatternSegmentSchema = z.object({
   panels: z.coerce.number().min(1),
 });
 
+const cupboardSchema = z.object({
+    id: z.string(),
+    orientation: z.enum(['vertical', 'horizontal']).default('vertical'),
+    width: z.coerce.number().min(1).default(2),
+    height: z.coerce.number().min(1).default(8),
+    depth: z.coerce.number().min(1).default(1),
+    top: z.coerce.number().default(0),
+    left: z.coerce.number().default(0),
+    color: z.enum(['white-gold', 'teak', 'black-gold', 'light-brown']).default('teak'),
+    shelves: z.coerce.number().min(0).default(4),
+    backlight: z.boolean().default(true),
+    cost: z.coerce.number().min(0).default(0),
+});
+
+
 const formSchema = z.object({
   wallWidth: z.coerce.number().positive({ message: "Width must be a positive number." }).min(1),
   wallHeight: z.coerce.number().positive({ message: "Height must be a positive number." }).min(1),
@@ -67,6 +82,7 @@ const formSchema = z.object({
   customPattern: z.array(customPatternSegmentSchema),
 
   panels: z.array(panelSchema),
+  cupboards: z.array(cupboardSchema),
 
   clipsPerPanel: z.coerce.number().min(3).max(5).default(3),
   clipPrice: z.coerce.number().min(0).default(0),
@@ -176,6 +192,7 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
       primaryColor: 'teak',
       secondaryColor: 'white-gold',
       customPattern: [{ color: 'black-gold', panels: 3 }, { color: 'white-gold', panels: 2 }],
+      cupboards: [],
     },
   });
 
@@ -186,8 +203,13 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
     name: "customPattern"
   });
 
+  const { fields: cupboardFields, append: appendCupboard, remove: removeCupboard } = useFieldArray({
+    control,
+    name: "cupboards"
+  });
+
   const calculateMaterials = useCallback((values: z.infer<typeof formSchema>) => {
-    const { wallWidth, wallHeight, panelType, featureArea, useLed } = values;
+    const { wallWidth, wallHeight, panelType, featureArea, useLed, cupboards } = values;
 
     if (isNaN(wallWidth) || isNaN(wallHeight) || wallWidth <= 0 || wallHeight <= 0 || !panelType) {
       onCalculate(null);
@@ -202,18 +224,15 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
     let totalPanelsNeeded = 0;
 
     if (wallHeight <= PANEL_HEIGHT) {
-        // Simple case: Wall is not taller than panels
         totalPanelsNeeded = panelsNeededForWidth;
     } else {
-        // Complex case: Wall is taller than panels, requiring cuts
-        const fullPanelsForStrips = panelsNeededForWidth;
         const extensionHeight = wallHeight - PANEL_HEIGHT;
         if (extensionHeight > 0) {
             const extensionsPerPanel = Math.floor(PANEL_HEIGHT / extensionHeight);
             const panelsForExtensions = Math.ceil(panelsNeededForWidth / extensionsPerPanel);
-            totalPanelsNeeded = fullPanelsForStrips + panelsForExtensions;
+            totalPanelsNeeded = panelsNeededForWidth + panelsForExtensions;
         } else {
-            totalPanelsNeeded = fullPanelsForStrips;
+            totalPanelsNeeded = panelsNeededForWidth;
         }
     }
     
@@ -226,8 +245,10 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
     }
 
     const generatedPanels = generatePanelsFromStyle(values, panelsNeededForWidth);
-    setValue('panels', generatedPanels, { shouldValidate: false, shouldDirty: false });
-
+    if (JSON.stringify(generatedPanels) !== JSON.stringify(values.panels)) {
+      setValue('panels', generatedPanels, { shouldValidate: false, shouldDirty: false });
+    }
+    
     const clipsPerPanel = values.clipsPerPanel || 3;
     const clips = totalPanelsNeeded * clipsPerPanel;
     const screws = clips;
@@ -248,8 +269,9 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
     const plugsCost = rollPlugs * (values.plugPrice || 0);
     const ledStripCost = ledStripMeters * (values.ledStripPricePerMeter || 0);
     const superNailsCost = (values.superNails || 0) * (values.superNailPrice || 0);
+    const cupboardsCost = cupboards.reduce((acc, cupboard) => acc + (cupboard.cost || 0), 0);
     
-    const totalCost = panelsCost + clipsCost + screwsCost + plugsCost + ledStripCost + featureAreaCost + laborCost + superNailsCost;
+    const totalCost = panelsCost + clipsCost + screwsCost + plugsCost + ledStripCost + featureAreaCost + laborCost + superNailsCost + cupboardsCost;
     
     const results: WallDesignerCalculationResults = {
       wallWidth,
@@ -265,6 +287,7 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
       ledColor: values.ledColor,
       featureArea: values.featureArea,
       tv: values.tv,
+      cupboards: values.cupboards,
       laborCost: laborCost,
       totalCost,
       panelsCost,
@@ -274,6 +297,7 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
       ledStripCost,
       featureAreaCost,
       superNailsCost,
+      cupboardsCost,
       laborCost,
     };
     onCalculate(results);
@@ -281,13 +305,12 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
   
   useEffect(() => {
     const subscription = watch((values, { name, type }) => {
-      // Avoid recursive updates from `setValue` inside `calculateMaterials`
+      // Avoid recursive updates
       if (name !== 'panels') {
         calculateMaterials(getValues());
       }
     });
 
-    // Initial calculation
     calculateMaterials(getValues());
 
     return () => subscription.unsubscribe();
@@ -380,7 +403,7 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
             />
           </CardContent>
 
-          <Accordion type="multiple" className="w-full px-6" defaultValue={['item-1', 'item-2', 'item-3', 'item-4']}>
+          <Accordion type="multiple" className="w-full px-6" defaultValue={['item-1', 'item-2', 'item-3', 'item-4', 'item-5']}>
             <AccordionItem value="item-1">
               <AccordionTrigger>Panel Configuration</AccordionTrigger>
               <AccordionContent className="space-y-4 pt-4">
@@ -502,11 +525,45 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
                       Add Segment
                     </Button>
                 </div>
-
-
               </AccordionContent>
             </AccordionItem>
             
+            <AccordionItem value="item-5">
+              <AccordionTrigger>Cupboards & Shelving</AccordionTrigger>
+              <AccordionContent className="space-y-4 pt-4">
+                {cupboardFields.map((field, index) => (
+                   <div key={field.id} className="space-y-4 p-3 border rounded-lg relative">
+                      <h4 className="font-medium text-sm">Cupboard {index + 1}</h4>
+                       <Button type="button" variant="ghost" size="icon" className="absolute top-1 right-1" onClick={() => removeCupboard(index)}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                       </Button>
+                       <div className="grid grid-cols-2 gap-4">
+                            <FormField control={control} name={`cupboards.${index}.orientation`} render={({ field }) => (<FormItem><FormLabel>Orientation</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent><SelectItem value="vertical">Vertical</SelectItem><SelectItem value="horizontal">Horizontal</SelectItem></SelectContent></Select></FormItem>)} />
+                            <FormField control={control} name={`cupboards.${index}.color`} render={({ field }) => (<FormItem><FormLabel>Color</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent><SelectItem value="white-gold">White Gold</SelectItem><SelectItem value="teak">Teak</SelectItem><SelectItem value="black-gold">Black Gold</SelectItem><SelectItem value="light-brown">Light Brown</SelectItem></SelectContent></Select></FormItem>)} />
+                       </div>
+                       <div className="grid grid-cols-3 gap-2">
+                           <FormField control={control} name={`cupboards.${index}.width`} render={({ field }) => (<FormItem><FormLabel>Width (ft)</FormLabel><FormControl><Input type="number" {...field} step="0.1" /></FormControl></FormItem>)} />
+                           <FormField control={control} name={`cupboards.${index}.height`} render={({ field }) => (<FormItem><FormLabel>Height (ft)</FormLabel><FormControl><Input type="number" {...field} step="0.1" /></FormControl></FormItem>)} />
+                           <FormField control={control} name={`cupboards.${index}.depth`} render={({ field }) => (<FormItem><FormLabel>Depth (ft)</FormLabel><FormControl><Input type="number" {...field} step="0.1" /></FormControl></FormItem>)} />
+                       </div>
+                       <div className="grid grid-cols-2 gap-4">
+                           <FormField control={control} name={`cupboards.${index}.left`} render={({ field }) => (<FormItem><FormLabel>Offset Left (ft)</FormLabel><FormControl><Input type="number" {...field} step="0.1" /></FormControl></FormItem>)} />
+                           <FormField control={control} name={`cupboards.${index}.top`} render={({ field }) => (<FormItem><FormLabel>Offset Top (ft)</FormLabel><FormControl><Input type="number" {...field} step="0.1" /></FormControl></FormItem>)} />
+                       </div>
+                       <div className="grid grid-cols-2 gap-4">
+                          <FormField control={control} name={`cupboards.${index}.shelves`} render={({ field }) => (<FormItem><FormLabel>Shelves</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
+                          <FormField control={control} name={`cupboards.${index}.cost`} render={({ field }) => (<FormItem><FormLabel>Cost</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
+                       </div>
+                       <FormField control={control} name={`cupboards.${index}.backlight`} render={({ field }) => (<FormItem className="flex flex-row items-center justify-between rounded-lg"><FormLabel>Backlight</FormLabel><FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl></FormItem>)} />
+                   </div>
+                ))}
+                <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => appendCupboard({ id: `cupboard-${Date.now()}`, orientation: 'vertical', width: 2, height: 8, depth: 1, top: 1, left: 1, color: 'teak', shelves: 4, backlight: true, cost: 0 })}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Cupboard
+                </Button>
+              </AccordionContent>
+            </AccordionItem>
+
             <AccordionItem value="item-2">
               <AccordionTrigger>Panel Fittings</AccordionTrigger>
               <AccordionContent className="space-y-4 pt-4">

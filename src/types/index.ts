@@ -1,5 +1,4 @@
 
-
 export interface CeilingCalculationResults {
   panels: number;
   crossTees: number;
@@ -61,6 +60,21 @@ export type CustomPatternSegment = {
   panels: number;
 };
 
+export type Cupboard = {
+    id: string;
+    orientation: 'vertical' | 'horizontal';
+    width: number;
+    height: number;
+    depth: number;
+    top: number;
+    left: number;
+    color: PanelColor;
+    shelves: number;
+    backlight: boolean;
+    cost: number;
+};
+
+
 export interface WallDesignerCalculationResults {
   wallWidth: number;
   wallHeight: number;
@@ -79,6 +93,7 @@ export interface WallDesignerCalculationResults {
   
   featureArea: FeatureArea;
   tv?: TV;
+  cupboards: Cupboard[];
   
   laborCost?: number;
   totalCost?: number;
@@ -91,5 +106,6 @@ export interface WallDesignerCalculationResults {
   superNailsCost?: number;
   ledStripCost?: number;
   featureAreaCost?: number;
+  cupboardsCost?: number;
   laborCost?: number;
 }

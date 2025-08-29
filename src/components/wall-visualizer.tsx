@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { WallDesignerCalculationResults } from "@/types";
+import { WallDesignerCalculationResults, Cupboard } from "@/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { Tv2, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
@@ -15,7 +15,6 @@ type WallVisualizerProps = {
 
 const PANEL_HEIGHT_FT = 9.5;
 
-
 const panelColorMap = {
     'white-gold': 'bg-[conic-gradient(at_top,_var(--tw-gradient-stops))] from-gray-50 via-gray-100 to-gray-200',
     'teak': 'bg-gradient-to-b from-yellow-700 via-yellow-800 to-yellow-900',
@@ -25,7 +24,7 @@ const panelColorMap = {
 
 const panelVeinMap = {
     'white-gold': 'bg-[linear-gradient(105deg,transparent_0%,transparent_45%,#e5a52d_50%,transparent_55%,transparent_100%),linear-gradient(15deg,transparent_0%,transparent_45%,#d1d5db_50%,transparent_55%,transparent_100%)]',
-    'teak': '',
+    'teak': 'bg-[linear-gradient(105deg,transparent_0%,transparent_48%,#854d0e_50%,transparent_52%,transparent_100%)] opacity-20',
     'black-gold': 'bg-[linear-gradient(105deg,transparent_0%,transparent_45%,#e5a52d_50%,transparent_55%,transparent_100%),linear-gradient(15deg,transparent_0%,transparent_45%,#9ca3af_50%,transparent_55%,transparent_100%)]',
     'light-brown': 'bg-[linear-gradient(105deg,transparent_0%,transparent_48%,#a16207_50%,transparent_52%,transparent_100%)] opacity-30',
 }
@@ -81,6 +80,33 @@ const TvComponent = ({ size, containerWidthFt, containerHeightFt }: { size: numb
     );
 };
 
+const CupboardComponent = ({ cupboard, wallWidth, wallHeight }: { cupboard: Cupboard, wallWidth: number, wallHeight: number }) => {
+    const style = {
+        position: 'absolute',
+        width: `${(cupboard.width / wallWidth) * 100}%`,
+        height: `${(cupboard.height / wallHeight) * 100}%`,
+        top: `${(cupboard.top / wallHeight) * 100}%`,
+        left: `${(cupboard.left / wallWidth) * 100}%`,
+    };
+    
+    const shelfGap = 100 / (cupboard.shelves + 1);
+
+    return (
+        <div
+            style={style}
+            className={cn("border border-black/30 flex", panelColorMap[cupboard.color], cupboard.backlight && ledGlowMap['warm-white'])}
+        >
+            <div className={cn("absolute inset-0 opacity-50", panelVeinMap[cupboard.color])} />
+            <div className="relative w-full h-full p-2 flex flex-col justify-around">
+                {Array.from({ length: cupboard.shelves }).map((_, i) => (
+                    <div key={i} className="h-px bg-black/30"></div>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+
 export default function WallVisualizer({ results }: WallVisualizerProps) {
   const [zoom, setZoom] = useState(1);
   
@@ -92,7 +118,7 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
     );
   }
 
-  const { wallWidth, wallHeight, panels, featureArea, ledStripMeters, ledColor, tv } = results;
+  const { wallWidth, wallHeight, panels, featureArea, ledStripMeters, ledColor, tv, cupboards } = results;
 
   const aspectRatio = wallWidth / wallHeight;
   
@@ -171,6 +197,11 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
                   />
                 )}
                 
+                {/* Cupboards */}
+                {cupboards && cupboards.map(cupboard => (
+                    <CupboardComponent key={cupboard.id} cupboard={cupboard} wallWidth={wallWidth} wallHeight={wallHeight} />
+                ))}
+
                 {/* Feature Area */}
                 {hasFeatureArea && (
                     <div
@@ -207,5 +238,3 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
     </div>
   );
 }
-
-    
