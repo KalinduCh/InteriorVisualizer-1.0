@@ -16,17 +16,17 @@ type WallVisualizerProps = {
 const PANEL_HEIGHT_FT = 9.5;
 
 const panelColorMap = {
-    'white-gold': 'bg-[conic-gradient(at_top,_var(--tw-gradient-stops))] from-gray-50 via-gray-100 to-gray-200',
-    'teak': 'bg-gradient-to-b from-yellow-700 via-yellow-800 to-yellow-900',
-    'black-gold': 'bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gray-700 via-gray-900 to-black',
-    'light-brown': 'bg-gradient-to-b from-amber-200 via-amber-300 to-amber-400',
+    'white-gold': 'bg-gray-100',
+    'teak': 'bg-yellow-800',
+    'black-gold': 'bg-gray-900',
+    'light-brown': 'bg-amber-300',
 };
 
 const panelVeinMap = {
-    'white-gold': 'bg-[linear-gradient(105deg,transparent_0%,transparent_45%,#e5a52d_50%,transparent_55%,transparent_100%),linear-gradient(15deg,transparent_0%,transparent_45%,#d1d5db_50%,transparent_55%,transparent_100%)]',
-    'teak': 'bg-[linear-gradient(105deg,transparent_0%,transparent_48%,#854d0e_50%,transparent_52%,transparent_100%)] opacity-20',
-    'black-gold': 'bg-[linear-gradient(105deg,transparent_0%,transparent_45%,#e5a52d_50%,transparent_55%,transparent_100%),linear-gradient(15deg,transparent_0%,transparent_45%,#9ca3af_50%,transparent_55%,transparent_100%)]',
-    'light-brown': 'bg-[linear-gradient(105deg,transparent_0%,transparent_48%,#a16207_50%,transparent_52%,transparent_100%)] opacity-30',
+    'white-gold': 'bg-[linear-gradient(105deg,transparent_49.5%,#e5a52d_50%,transparent_50.5%)] opacity-40',
+    'teak': 'bg-[linear-gradient(105deg,transparent_49.5%,#a16207_50%,transparent_50.5%)] opacity-20',
+    'black-gold': 'bg-[linear-gradient(105deg,transparent_49.5%,#e5a52d_50%,transparent_50.5%)] opacity-30',
+    'light-brown': 'bg-[linear-gradient(105deg,transparent_49.5%,#c2410c_50%,transparent_50.5%)] opacity-20',
 }
 
 const featureAreaTextureMap = {
@@ -94,9 +94,9 @@ const CupboardComponent = ({ cupboard, wallWidth, wallHeight }: { cupboard: Cupb
     return (
         <div
             style={style}
-            className={cn("border border-black/30 flex", panelColorMap[cupboard.color], cupboard.backlight && ledGlowMap['warm-white'])}
+            className={cn("border border-black/30 flex shadow-lg", panelColorMap[cupboard.color], cupboard.backlight && ledGlowMap['warm-white'])}
         >
-            <div className={cn("absolute inset-0 opacity-50", panelVeinMap[cupboard.color])} />
+            <div className={cn("absolute inset-0", panelVeinMap[cupboard.color])} />
             <div className="relative w-full h-full p-2 flex flex-col justify-around">
                 {Array.from({ length: cupboard.shelves }).map((_, i) => (
                     <div key={i} className="h-px bg-black/30"></div>
@@ -183,7 +183,7 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
                     };
                     return (
                         <div key={index} className={cn("border-r border-black/20 relative", panelColorMap[panel.color])} style={panelStyle}>
-                            <div className={cn("absolute inset-0 opacity-50", panelVeinMap[panel.color])} />
+                            <div className={cn("absolute inset-0", panelVeinMap[panel.color])} />
                         </div>
                     )
                 })}
