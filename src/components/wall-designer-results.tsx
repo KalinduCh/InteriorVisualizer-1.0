@@ -1,6 +1,5 @@
 
 import type { WallDesignerCalculationResults } from "@/types";
-import ResultCard from "./result-card";
 import WallDesignerListItem from "./wall-designer-list-item";
 import { CircleDollarSign, Cog, LayoutPanelLeft, Lightbulb, Package, Pin, Tv, HardHat, Construction, CaseUpper } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -59,27 +58,11 @@ export default function WallDesignerResults({ results }: { results: WallDesigner
     <div className="mt-8">
       <h2 className="text-2xl font-bold mb-4 text-center md:text-left">Required Materials & Costs</h2>
       
-      {/* Grid for larger screens */}
-      <div className="hidden sm:grid grid-cols-2 xl:grid-cols-3 gap-4">
-        {materials.map((material) => (
-           <ResultCard 
-            key={material.name} 
-            name={material.name} 
-            quantity={material.quantity} 
-            unit={material.unit} 
-            icon={material.icon} 
-            description={material.description} 
-            cost={material.cost}
-          />
-        ))}
-      </div>
-      
-      {/* List for smaller screens */}
-      <div className="sm:hidden space-y-2">
+      <div className="space-y-2">
         <Card>
           <CardContent className="p-0">
              <ul className="divide-y">
-                {materials.map((material, index) => (
+                {materials.map((material) => (
                   <WallDesignerListItem
                     key={material.name}
                     name={material.name}

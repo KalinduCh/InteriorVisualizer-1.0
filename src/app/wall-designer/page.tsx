@@ -43,11 +43,11 @@ export default function WallDesignerPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          <div className="lg:col-span-1 lg:sticky lg:top-24">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+          <div className="lg:col-span-2 lg:sticky lg:top-24">
             <WallDesignerForm onCalculate={handleCalculate} onReset={handleReset} />
           </div>
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <WallVisualizer results={results} />
             <WallDesignerResults results={results} />
           </div>
