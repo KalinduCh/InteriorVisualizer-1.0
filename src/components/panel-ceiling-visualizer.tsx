@@ -24,7 +24,7 @@ const panelColorMap: Record<string, string> = {
 
 const panelVeinMap: Record<string, string> = {
   'teak': 'bg-[linear-gradient(105deg,transparent_49.5%,#a16207_50%,transparent_50.5%)] opacity-20',
-  'burma-teak': 'bg-[linear-gradient(105deg,transparent_49.5%,#92400e_50%,transparent_50.5%)] opacity-25',
+  'burma-teak': 'bg-[repeating-linear-gradient(180deg,_rgba(0,0,0,0.1),_rgba(0,0,0,0.1)_1px,_transparent_1px,_transparent_5px)]',
   'kithul': 'bg-[repeating-linear-gradient(120deg,_transparent,_transparent_5px,_#404040_5px,_#404040_10px)] opacity-10',
   'silverline': 'bg-[repeating-linear-gradient(0deg,_transparent,_transparent_10px,_#a0a0a0_10px,_#a0a0a0_11px)]',
   'matte-white': '',
@@ -49,12 +49,9 @@ export default function PanelCeilingVisualizer({ results }: PanelCeilingVisualiz
   const panelCoverDimension = panelDirection === 'along_length' ? width : length;
 
   const numMainRunners = Math.ceil(panelCoverDimension / FRAMEWORK_SPACING_FT) - 1;
-  const numCrossTees = Math.ceil(panelRunDimension / FRAMEWORK_SPACING_FT) - 1;
 
   const numPanelRows = Math.ceil(panelCoverDimension / PVC_PANEL_WIDTH_FT);
   
-  const mainRunnerSpacing = 100 / (numMainRunners + 1);
-  const crossTeeSpacing = 100 / (numCrossTees + 1);
   const panelRowSize = 100 / numPanelRows;
 
   return (
@@ -62,30 +59,7 @@ export default function PanelCeilingVisualizer({ results }: PanelCeilingVisualiz
       <h3 className="text-lg font-semibold text-center mb-2">2D Ceiling Preview</h3>
       <Card className="relative overflow-hidden w-full" style={{ aspectRatio }}>
         <CardContent className="p-0 h-full w-full bg-gray-200 dark:bg-gray-800 relative border">
-          {/* Framework */}
-          <div className={cn(
-            "absolute inset-0 flex",
-            panelDirection === 'along_length' ? "flex-col justify-around" : "flex-row justify-around"
-          )}>
-            {Array.from({ length: numMainRunners }).map((_, index) => (
-              <div key={`main-${index}`} className={cn(
-                "bg-gray-500/50",
-                panelDirection === 'along_length' ? "h-px w-full" : "w-px h-full"
-              )} />
-            ))}
-          </div>
-          <div className={cn(
-            "absolute inset-0 flex",
-            panelDirection === 'along_length' ? "flex-row justify-around" : "flex-col justify-around"
-          )}>
-            {Array.from({ length: numCrossTees }).map((_, index) => (
-              <div key={`cross-${index}`} className={cn(
-                "bg-gray-500/50",
-                 panelDirection === 'along_length' ? "w-px h-full" : "h-px w-full"
-              )} />
-            ))}
-          </div>
-
+          
           {/* Panels */}
           <div className={cn(
             "absolute inset-0 flex",
@@ -100,14 +74,20 @@ export default function PanelCeilingVisualizer({ results }: PanelCeilingVisualiz
                    [panelDirection === 'along_length' ? 'width' : 'height']: '100%',
                 }}
               >
-                <div className={cn(
-                  "absolute inset-0 border-gray-400/50",
-                  panelDirection === 'along_length' ? 'border-b' : 'border-r',
+                 <div className={cn(
+                  "absolute inset-0",
                   panelVeinMap[color]
+                )} />
+                <div className={cn(
+                  "absolute inset-0 border-black/20",
+                  panelDirection === 'along_length' ? 'border-b' : 'border-r'
                 )} />
               </div>
             ))}
           </div>
+
+          {/* Lighting Sheen Overlay */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.3)_0%,rgba(255,255,255,0)_60%)]" />
 
         </CardContent>
       </Card>
