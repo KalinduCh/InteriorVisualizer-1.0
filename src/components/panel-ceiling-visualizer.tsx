@@ -12,6 +12,27 @@ type PanelCeilingVisualizerProps = {
 const FRAMEWORK_SPACING_FT = 2;
 const PVC_PANEL_WIDTH_FT = 10 / 12;
 
+const panelColorMap: Record<string, string> = {
+  'teak': 'bg-yellow-800',
+  'burma-teak': 'bg-amber-700',
+  'kithul': 'bg-gray-800',
+  'silverline': 'bg-gray-200',
+  'matte-white': 'bg-white',
+  'grey-wash': 'bg-gray-400',
+  'nadun': 'bg-orange-900',
+};
+
+const panelVeinMap: Record<string, string> = {
+  'teak': 'bg-[linear-gradient(105deg,transparent_49.5%,#a16207_50%,transparent_50.5%)] opacity-20',
+  'burma-teak': 'bg-[linear-gradient(105deg,transparent_49.5%,#92400e_50%,transparent_50.5%)] opacity-25',
+  'kithul': 'bg-[repeating-linear-gradient(120deg,_transparent,_transparent_5px,_#404040_5px,_#404040_10px)] opacity-10',
+  'silverline': 'bg-[repeating-linear-gradient(0deg,_transparent,_transparent_10px,_#a0a0a0_10px,_#a0a0a0_11px)]',
+  'matte-white': '',
+  'grey-wash': 'bg-[linear-gradient(105deg,transparent_49.5%,#71717a_50%,transparent_50.5%)] opacity-10',
+  'nadun': 'bg-[linear-gradient(105deg,transparent_49.5%,#7c2d12_50%,transparent_50.5%)] opacity-20',
+};
+
+
 export default function PanelCeilingVisualizer({ results }: PanelCeilingVisualizerProps) {
   if (!results || !results.length || !results.width) {
     return (
@@ -21,7 +42,7 @@ export default function PanelCeilingVisualizer({ results }: PanelCeilingVisualiz
     );
   }
 
-  const { length, width, panelDirection } = results;
+  const { length, width, panelDirection, color } = results;
   const aspectRatio = width / length;
 
   const panelRunDimension = panelDirection === 'along_length' ? length : width;
@@ -73,13 +94,18 @@ export default function PanelCeilingVisualizer({ results }: PanelCeilingVisualiz
             {Array.from({ length: numPanelRows }).map((_, index) => (
               <div 
                 key={`panel-${index}`} 
-                className="border-gray-400/50 flex-shrink-0 bg-white/70 dark:bg-zinc-200/70"
+                className={cn("flex-shrink-0 relative", panelColorMap[color])}
                 style={{
                    [panelDirection === 'along_length' ? 'height' : 'width']: `${panelRowSize}%`,
                    [panelDirection === 'along_length' ? 'width' : 'height']: '100%',
-                   [panelDirection === 'along_length' ? 'borderBottom' : 'borderRight']: '1px solid'
                 }}
-              />
+              >
+                <div className={cn(
+                  "absolute inset-0 border-gray-400/50",
+                  panelDirection === 'along_length' ? 'border-b' : 'border-r',
+                  panelVeinMap[color]
+                )} />
+              </div>
             ))}
           </div>
 

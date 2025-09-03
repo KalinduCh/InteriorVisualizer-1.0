@@ -1,5 +1,6 @@
 
 
+
 export interface CeilingCalculationResults {
   panels: number;
   crossTees: number;
@@ -112,11 +113,13 @@ export interface WallDesignerCalculationResults {
   laborCost?: number;
 }
 
+export type PanelCeilingColor = 'teak' | 'burma-teak' | 'kithul' | 'silverline' | 'matte-white' | 'grey-wash' | 'nadun';
 
 export interface PanelCeilingCalculationResults {
   length: number;
   width: number;
   panelDirection: 'along_length' | 'along_width';
+  color: PanelCeilingColor,
 
   panels: number;
   mainRunners: number;

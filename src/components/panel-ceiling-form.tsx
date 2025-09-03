@@ -19,12 +19,14 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { PanelCeilingCalculationResults } from "@/types";
 
 const formSchema = z.object({
   length: z.coerce.number().positive({ message: "Length must be a positive number." }).min(1),
   width: z.coerce.number().positive({ message: "Width must be a positive number." }).min(1),
   panelDirection: z.enum(['along_length', 'along_width']).default('along_length'),
+  color: z.enum(['teak', 'burma-teak', 'kithul', 'silverline', 'matte-white', 'grey-wash', 'nadun']).default('teak'),
   
   panelPrice: z.coerce.number().min(0).optional(),
   giBarPrice: z.coerce.number().min(0).optional(),
@@ -50,6 +52,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       length: '' as any,
       width: '' as any,
       panelDirection: 'along_length',
+      color: 'teak',
       panelPrice: 0,
       giBarPrice: 0,
       wallAnglePrice: 0,
@@ -60,7 +63,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
   const { handleSubmit, control, reset, watch, getValues } = form;
 
   const calculateMaterials = useCallback((values: z.infer<typeof formSchema>) => {
-    const { length, width, panelDirection } = values;
+    const { length, width, panelDirection, color } = values;
 
     if (isNaN(length) || isNaN(width) || length <= 0 || width <= 0) {
       onCalculate(null);
@@ -111,6 +114,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       length,
       width,
       panelDirection,
+      color,
       panels,
       mainRunners,
       crossTees,
@@ -145,6 +149,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       length: '' as any,
       width: '' as any,
       panelDirection: 'along_length',
+      color: 'teak',
       panelPrice: 0,
       giBarPrice: 0,
       wallAnglePrice: 0,
@@ -190,6 +195,32 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
                 )}
               />
             </div>
+            <FormField
+                control={control}
+                name="color"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Panel Color</FormLabel>
+                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a panel color" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="teak">Teak</SelectItem>
+                          <SelectItem value="burma-teak">Burma Teak</SelectItem>
+                          <SelectItem value="kithul">Kithul</SelectItem>
+                          <SelectItem value="silverline">Silverline</SelectItem>
+                          <SelectItem value="matte-white">Matte White</SelectItem>
+                          <SelectItem value="grey-wash">Grey Wash</SelectItem>
+                          <SelectItem value="nadun">Nadun</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
              <FormField
               control={control}
               name="panelDirection"
