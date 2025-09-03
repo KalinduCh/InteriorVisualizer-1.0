@@ -47,8 +47,8 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      length: undefined,
-      width: undefined,
+      length: '' as any,
+      width: '' as any,
       panelDirection: 'along_length',
       panelPrice: 0,
       giBarPrice: 0,
@@ -139,8 +139,8 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
   
   const handleResetClick = () => {
     reset({
-      length: undefined,
-      width: undefined,
+      length: '' as any,
+      width: '' as any,
       panelDirection: 'along_length',
       panelPrice: 0,
       giBarPrice: 0,
@@ -167,7 +167,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
                   <FormItem>
                     <FormLabel>Length (ft)</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="e.g. 12" {...field} step="0.1" onChange={(e) => field.onChange(e.target.value === '' ? undefined : +e.target.value)} />
+                      <Input type="number" placeholder="e.g. 12" {...field} value={field.value ?? ''} step="0.1" onChange={(e) => field.onChange(e.target.value === '' ? '' : +e.target.value)} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -180,7 +180,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
                   <FormItem>
                     <FormLabel>Width (ft)</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="e.g. 12" {...field} step="0.1" onChange={(e) => field.onChange(e.target.value === '' ? undefined : +e.target.value)} />
+                      <Input type="number" placeholder="e.g. 12" {...field} value={field.value ?? ''} step="0.1" onChange={(e) => field.onChange(e.target.value === '' ? '' : +e.target.value)} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

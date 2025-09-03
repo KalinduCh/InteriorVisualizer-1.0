@@ -54,8 +54,8 @@ export default function CalculatorForm({ onCalculate, onReset }: CalculatorFormP
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      length: undefined,
-      width: undefined,
+      length: '' as any,
+      width: '' as any,
       panelPrice: 0,
       crossTeePrice: 0,
       mainTeePrice: 0,
@@ -164,8 +164,8 @@ export default function CalculatorForm({ onCalculate, onReset }: CalculatorFormP
   
   const handleResetClick = () => {
     reset({
-      length: undefined,
-      width: undefined,
+      length: '' as any,
+      width: '' as any,
       panelPrice: 0,
       crossTeePrice: 0,
       mainTeePrice: 0,
@@ -204,7 +204,7 @@ export default function CalculatorForm({ onCalculate, onReset }: CalculatorFormP
                 <FormItem>
                   <FormLabel>Length (ft)</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g. 12" {...field} step="0.1" onChange={(e) => field.onChange(e.target.value === '' ? undefined : +e.target.value)} />
+                    <Input type="number" placeholder="e.g. 12" {...field} value={field.value ?? ''} step="0.1" onChange={(e) => field.onChange(e.target.value === '' ? '' : +e.target.value)} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -217,7 +217,7 @@ export default function CalculatorForm({ onCalculate, onReset }: CalculatorFormP
                 <FormItem>
                   <FormLabel>Width (ft)</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g. 12" {...field} step="0.1" onChange={(e) => field.onChange(e.target.value === '' ? undefined : +e.target.value)} />
+                    <Input type="number" placeholder="e.g. 12" {...field} value={field.value ?? ''} step="0.1" onChange={(e) => field.onChange(e.target.value === '' ? '' : +e.target.value)} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
