@@ -37,7 +37,7 @@ const ledGlowMap = {
 }
 
 const Panel = ({ color, direction }: { color: string, direction: 'row' | 'col' }) => (
-    <div className={cn("flex-shrink-0 relative", panelColorMap[color])}>
+    <div className={cn("flex-shrink-0 relative w-full h-full", panelColorMap[color])}>
         <div className={cn("absolute inset-0", panelVeinMap[color])} />
         <div className={cn("absolute inset-0 border-black/20", direction === 'row' ? 'border-b' : 'border-r')} />
     </div>
