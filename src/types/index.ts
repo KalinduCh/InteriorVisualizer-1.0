@@ -114,6 +114,10 @@ export interface WallDesignerCalculationResults {
 
 
 export interface PanelCeilingCalculationResults {
+  length: number;
+  width: number;
+  panelDirection: 'along_length' | 'along_width';
+
   panels: number;
   mainRunners: number;
   crossTees: number;

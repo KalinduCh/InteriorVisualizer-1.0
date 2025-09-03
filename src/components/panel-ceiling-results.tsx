@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export default function PanelCeilingResults({ results }: { results: PanelCeilingCalculationResults | null }) {
   if (!results || results.panels === 0) {
     return (
-      <div className="flex items-center justify-center h-full min-h-[400px] bg-card rounded-lg border border-dashed">
+      <div className="flex items-center justify-center h-full min-h-[200px] bg-card rounded-lg border border-dashed mt-8 lg:mt-0">
         <p className="text-muted-foreground text-center p-4">Enter room dimensions and prices to see the required materials and costs.</p>
       </div>
     );
@@ -22,7 +22,7 @@ export default function PanelCeilingResults({ results }: { results: PanelCeiling
   ];
 
   return (
-    <div className="mt-8 md:mt-0">
+    <div className="mt-8 lg:mt-0">
       <h2 className="text-2xl font-bold mb-4 text-center md:text-left">Required Materials & Costs</h2>
       
       <div className="space-y-2">

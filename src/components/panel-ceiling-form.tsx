@@ -108,6 +108,9 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
     const totalCost = panelsCost + mainRunnersCost + crossTeesCost + wallAnglesCost + screwsCost;
 
     const results: PanelCeilingCalculationResults = {
+      length,
+      width,
+      panelDirection,
       panels,
       mainRunners,
       crossTees,
