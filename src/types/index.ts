@@ -1,4 +1,5 @@
 
+
 export interface CeilingCalculationResults {
   panels: number;
   crossTees: number;
@@ -63,6 +64,7 @@ export type CustomPatternSegment = {
 export type Cupboard = {
     id: string;
     orientation: 'vertical' | 'horizontal';
+    position: 'top' | 'bottom' | 'left' | 'right' | 'manual';
     width: number;
     height: number;
     depth: number;
@@ -108,4 +110,20 @@ export interface WallDesignerCalculationResults {
   featureAreaCost?: number;
   cupboardsCost?: number;
   laborCost?: number;
+}
+
+
+export interface PanelCeilingCalculationResults {
+  panels: number;
+  mainRunners: number;
+  crossTees: number;
+  wallAngles: number;
+  screws: number;
+  
+  totalCost: number;
+  panelsCost: number;
+  mainRunnersCost: number;
+  crossTeesCost: number;
+  wallAnglesCost: number;
+  screwsCost: number;
 }

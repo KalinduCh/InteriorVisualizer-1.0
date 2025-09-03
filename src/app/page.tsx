@@ -1,7 +1,7 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Construction, LayoutPanelLeft, PanelsTopLeft } from 'lucide-react';
+import { Construction, LayoutPanelLeft, PanelsTopLeft, Grid3x3 } from 'lucide-react';
 import Image from 'next/image';
 
 export default function Home() {
@@ -25,7 +25,7 @@ export default function Home() {
           </p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
           <Link href="/ceiling">
             <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 cursor-pointer h-full flex flex-col">
               <CardHeader>
@@ -49,9 +49,33 @@ export default function Home() {
               </CardContent>
             </Card>
           </Link>
+          
+          <Link href="/panel-ceiling">
+            <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 cursor-pointer h-full flex flex-col">
+              <CardHeader>
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-lg bg-primary/10">
+                    <Grid3x3 className="w-8 h-8 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle>Panel Ceiling Designer</CardTitle>
+                    <CardDescription>For PVC panel ceilings.</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="flex-grow">
+                <div className="aspect-video relative rounded-md overflow-hidden">
+                  <Image src="https://picsum.photos/600/400" alt="PVC Panel Ceiling" fill className="object-cover" data-ai-hint="PVC ceiling panel" />
+                </div>
+                <p className="text-sm text-muted-foreground mt-4">
+                  Calculate materials for modern PVC i-Panel ceilings, including the GI framework, screws, and finishing accessories.
+                </p>
+              </CardContent>
+            </Card>
+          </Link>
 
           <Link href="/wall-designer">
-            <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 cursor-pointer h-full flex flex-col">
+            <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 cursor-pointer h-full flex flex-col md:col-span-2 lg:col-span-1">
               <CardHeader>
                  <div className="flex items-center gap-4">
                   <div className="p-3 rounded-lg bg-primary/10">
