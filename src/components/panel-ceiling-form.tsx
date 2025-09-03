@@ -21,13 +21,23 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { PanelCeilingCalculationResults } from "@/types";
+import { Switch } from "./ui/switch";
+import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   length: z.coerce.number().positive({ message: "Length must be a positive number." }).min(1),
   width: z.coerce.number().positive({ message: "Width must be a positive number." }).min(1),
   panelDirection: z.enum(['along_length', 'along_width']).default('along_length'),
-  color: z.enum(['teak', 'burma-teak', 'kithul', 'silverline', 'matte-white', 'grey-wash', 'nadun']).default('teak'),
   
+  designStyle: z.enum(['flat', 'box']).default('flat'),
+  primaryColor: z.enum(['teak', 'burma-teak', 'kithul', 'silverline', 'matte-white', 'grey-wash', 'nadun']).default('teak'),
+  secondaryColor: z.enum(['teak', 'burma-teak', 'kithul', 'silverline', 'matte-white', 'grey-wash', 'nadun']).default('matte-white'),
+  boxWidthFt: z.coerce.number().min(0.5).default(2),
+  
+  useLed: z.boolean().default(true),
+  ledColor: z.enum(['warm-white', 'cool-white']).default('warm-white'),
+  ledStripPricePerMeter: z.coerce.number().min(0).optional(),
+
   panelPrice: z.coerce.number().min(0).optional(),
   giBarPrice: z.coerce.number().min(0).optional(),
   wallAnglePrice: z.coerce.number().min(0).optional(),
@@ -52,18 +62,24 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       length: '' as any,
       width: '' as any,
       panelDirection: 'along_length',
-      color: 'teak',
+      primaryColor: 'teak',
       panelPrice: 0,
       giBarPrice: 0,
       wallAnglePrice: 0,
       screwPrice: 0,
+      ledStripPricePerMeter: 0,
+      designStyle: 'flat',
+      secondaryColor: 'matte-white',
+      boxWidthFt: 2,
+      useLed: true,
+      ledColor: 'warm-white',
     },
   });
 
   const { handleSubmit, control, reset, watch, getValues } = form;
 
   const calculateMaterials = useCallback((values: z.infer<typeof formSchema>) => {
-    const { length, width, panelDirection, color } = values;
+    const { length, width, panelDirection, designStyle, boxWidthFt, useLed } = values;
 
     if (isNaN(length) || isNaN(width) || length <= 0 || width <= 0) {
       onCalculate(null);
@@ -101,31 +117,50 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
     const screwsPerPanel = Math.ceil(panelRunDimension / FRAMEWORK_SPACING_FT) + 1;
     const screws = screwsPerPanel * numRows;
 
+    // LED Calculation
+    let ledStripMeters = 0;
+    if (designStyle === 'box' && useLed && boxWidthFt > 0) {
+        const innerLength = length - 2 * boxWidthFt;
+        const innerWidth = width - 2 * boxWidthFt;
+        if (innerLength > 0 && innerWidth > 0) {
+            const ledPerimeter = 2 * (innerLength + innerWidth);
+            ledStripMeters = Math.ceil(ledPerimeter * 0.3048);
+        }
+    }
+
     // Cost Calculation
     const panelsCost = panels * (values.panelPrice || 0);
     const mainRunnersCost = mainRunners * (values.giBarPrice || 0);
     const crossTeesCost = crossTees * (values.giBarPrice || 0);
     const wallAnglesCost = wallAngles * (values.wallAnglePrice || 0);
     const screwsCost = screws * (values.screwPrice || 0);
+    const ledStripCost = ledStripMeters * (values.ledStripPricePerMeter || 0);
     
-    const totalCost = panelsCost + mainRunnersCost + crossTeesCost + wallAnglesCost + screwsCost;
+    const totalCost = panelsCost + mainRunnersCost + crossTeesCost + wallAnglesCost + screwsCost + ledStripCost;
 
     const results: PanelCeilingCalculationResults = {
       length,
       width,
       panelDirection,
-      color,
+      primaryColor: values.primaryColor,
+      secondaryColor: values.secondaryColor,
+      designStyle,
+      boxWidthFt,
+      useLed,
+      ledColor: values.ledColor,
       panels,
       mainRunners,
       crossTees,
       wallAngles,
       screws,
+      ledStripMeters,
       totalCost,
       panelsCost,
       mainRunnersCost,
       crossTeesCost,
       wallAnglesCost,
       screwsCost,
+      ledStripCost,
     };
     
     onCalculate(results);
@@ -149,7 +184,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       length: '' as any,
       width: '' as any,
       panelDirection: 'along_length',
-      color: 'teak',
+      primaryColor: 'teak',
       panelPrice: 0,
       giBarPrice: 0,
       wallAnglePrice: 0,
@@ -157,14 +192,16 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
     });
     onReset();
   }
+
+  const designStyle = watch('designStyle');
   
   return (
     <Card className="shadow-lg">
       <Form {...form}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <CardHeader>
-            <CardTitle>Room Dimensions</CardTitle>
-            <CardDescription>Enter the length and width of your room in feet.</CardDescription>
+            <CardTitle>Room Dimensions & Style</CardTitle>
+            <CardDescription>Enter dimensions and choose a design style.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
@@ -195,12 +232,27 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
                 )}
               />
             </div>
-            <FormField
+             <FormField
+              control={control}
+              name="designStyle"
+              render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel>Design Style</FormLabel>
+                  <FormControl>
+                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4">
+                      <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="flat" /></FormControl><FormLabel className="font-normal">Flat</FormLabel></FormItem>
+                      <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="box" /></FormControl><FormLabel className="font-normal">Box</FormLabel></FormItem>
+                    </RadioGroup>
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+             <FormField
                 control={control}
-                name="color"
+                name="primaryColor"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Panel Color</FormLabel>
+                    <FormLabel>{designStyle === 'box' ? 'Inner Color' : 'Panel Color'}</FormLabel>
                      <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
@@ -221,44 +273,78 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
                   </FormItem>
                 )}
               />
-             <FormField
-              control={control}
-              name="panelDirection"
-              render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel>Panel Direction</FormLabel>
-                  <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="flex flex-col space-y-1"
-                    >
-                      <FormItem className="flex items-center space-x-3 space-y-0">
-                        <FormControl>
-                          <RadioGroupItem value="along_length" />
-                        </FormControl>
-                        <FormLabel className="font-normal">
-                          Run panels along the length of the room
-                        </FormLabel>
+            <div className={cn("space-y-6", designStyle !== 'box' && 'hidden')}>
+                <FormField
+                    control={control}
+                    name="secondaryColor"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Border Color</FormLabel>
+                         <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                            <SelectContent>
+                                <SelectItem value="teak">Teak</SelectItem>
+                                <SelectItem value="burma-teak">Burma Teak</SelectItem>
+                                <SelectItem value="kithul">Kithul</SelectItem>
+                                <SelectItem value="silverline">Silverline</SelectItem>
+                                <SelectItem value="matte-white">Matte White</SelectItem>
+                                <SelectItem value="grey-wash">Grey Wash</SelectItem>
+                                <SelectItem value="nadun">Nadun</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        <FormMessage />
                       </FormItem>
-                      <FormItem className="flex items-center space-x-3 space-y-0">
+                    )}
+                  />
+                <FormField
+                    control={control}
+                    name="boxWidthFt"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Border Width (ft)</FormLabel>
                         <FormControl>
-                          <RadioGroupItem value="along_width" />
+                          <Input type="number" placeholder="e.g. 2" {...field} value={field.value ?? ''} step="0.1" onChange={(e) => field.onChange(e.target.value === '' ? '' : +e.target.value)} />
                         </FormControl>
-                        <FormLabel className="font-normal">
-                         Run panels along the width of the room
-                        </FormLabel>
+                        <FormMessage />
                       </FormItem>
-                    </RadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                    )}
+                  />
+                <div className="space-y-4 p-4 border rounded-md">
+                   <div className="flex items-center justify-between">
+                        <FormLabel>LED Lighting</FormLabel>
+                        <FormField control={control} name="useLed" render={({ field }) => (<FormItem><FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl></FormItem>)} />
+                    </div>
+                    <div className={cn("grid grid-cols-2 gap-4", !watch('useLed') && 'hidden')}>
+                        <FormField control={control} name="ledStripPricePerMeter" render={({ field }) => (<FormItem><FormLabel>Price/Meter</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} step="0.01" /></FormControl></FormItem>)} />
+                        <FormField control={control} name="ledColor" render={({ field }) => (<FormItem><FormLabel>LED Color</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="warm-white">Warm White</SelectItem><SelectItem value="cool-white">Cool White</SelectItem></SelectContent></Select></FormItem>)} />
+                    </div>
+                </div>
+            </div>
           </CardContent>
           
-          <Accordion type="single" collapsible className="w-full px-6" defaultValue="item-1">
+          <Accordion type="single" collapsible className="w-full px-6">
             <AccordionItem value="item-1">
+              <AccordionTrigger>Panel & Framework Settings</AccordionTrigger>
+              <AccordionContent className="space-y-4 pt-4">
+                 <FormField
+                  control={control}
+                  name="panelDirection"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3">
+                      <FormLabel>Panel Direction</FormLabel>
+                      <FormControl>
+                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
+                          <FormItem className="flex items-center space-x-3 space-y-0"><FormControl><RadioGroupItem value="along_length" /></FormControl><FormLabel className="font-normal">Run panels along the length</FormLabel></FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0"><FormControl><RadioGroupItem value="along_width" /></FormControl><FormLabel className="font-normal">Run panels along the width</FormLabel></FormItem>
+                        </RadioGroup>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-2">
               <AccordionTrigger>Material Prices</AccordionTrigger>
               <AccordionContent className="space-y-4 pt-4">
                  <FormField control={control} name="panelPrice" render={({ field }) => (<FormItem><FormLabel>PVC Panel Price (per 10ft panel)</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />

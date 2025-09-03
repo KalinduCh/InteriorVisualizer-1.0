@@ -1,7 +1,7 @@
 
 import type { PanelCeilingCalculationResults } from "@/types";
 import WallDesignerListItem from "./wall-designer-list-item";
-import { CircleDollarSign, LayoutPanelLeft, Construction, Baseline, Minus, MoveHorizontal } from "lucide-react";
+import { CircleDollarSign, LayoutPanelLeft, Construction, Baseline, Minus, MoveHorizontal, Lightbulb } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function PanelCeilingResults({ results }: { results: PanelCeilingCalculationResults | null }) {
@@ -20,6 +20,17 @@ export default function PanelCeilingResults({ results }: { results: PanelCeiling
     { name: "Wall Angles", quantity: results.wallAngles, unit: "angles", description: "10ft L-shaped angles", icon: <Baseline className="w-6 h-6 text-primary" />, cost: results.wallAnglesCost },
     { name: "Screws", quantity: results.screws, unit: "screws", description: "For fixing panels to framework", icon: <Construction className="w-6 h-6 text-primary" />, cost: results.screwsCost },
   ];
+
+  if (results.ledStripMeters > 0) {
+      materials.push({
+          name: "LED Strip",
+          quantity: results.ledStripMeters,
+          unit: "meters",
+          description: `For box ceiling (${results.ledColor})`,
+          icon: <Lightbulb className="w-6 h-6 text-primary" />,
+          cost: results.ledStripCost
+      })
+  }
 
   return (
     <div className="mt-8 lg:mt-0">

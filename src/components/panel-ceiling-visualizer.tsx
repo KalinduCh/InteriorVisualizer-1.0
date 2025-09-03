@@ -9,7 +9,6 @@ type PanelCeilingVisualizerProps = {
   results: PanelCeilingCalculationResults | null;
 };
 
-const FRAMEWORK_SPACING_FT = 2;
 const PVC_PANEL_WIDTH_FT = 10 / 12;
 
 const panelColorMap: Record<string, string> = {
@@ -32,6 +31,18 @@ const panelVeinMap: Record<string, string> = {
   'nadun': 'bg-[linear-gradient(105deg,transparent_49.5%,#7c2d12_50%,transparent_50.5%)] opacity-20',
 };
 
+const ledGlowMap = {
+    'warm-white': 'shadow-[0_0_25px_8px_rgba(255,214,148,0.6)]',
+    'cool-white': 'shadow-[0_0_25px_8px_rgba(200,220,255,0.7)]',
+}
+
+const Panel = ({ color, direction }: { color: string, direction: 'row' | 'col' }) => (
+    <div className={cn("flex-shrink-0 relative", panelColorMap[color])}>
+        <div className={cn("absolute inset-0", panelVeinMap[color])} />
+        <div className={cn("absolute inset-0 border-black/20", direction === 'row' ? 'border-b' : 'border-r')} />
+    </div>
+);
+
 
 export default function PanelCeilingVisualizer({ results }: PanelCeilingVisualizerProps) {
   if (!results || !results.length || !results.width) {
@@ -42,17 +53,36 @@ export default function PanelCeilingVisualizer({ results }: PanelCeilingVisualiz
     );
   }
 
-  const { length, width, panelDirection, color } = results;
+  const { length, width, panelDirection, primaryColor, secondaryColor, designStyle, boxWidthFt, useLed, ledColor } = results;
   const aspectRatio = width / length;
 
-  const panelRunDimension = panelDirection === 'along_length' ? length : width;
   const panelCoverDimension = panelDirection === 'along_length' ? width : length;
-
-  const numMainRunners = Math.ceil(panelCoverDimension / FRAMEWORK_SPACING_FT) - 1;
-
   const numPanelRows = Math.ceil(panelCoverDimension / PVC_PANEL_WIDTH_FT);
-  
   const panelRowSize = 100 / numPanelRows;
+
+  const flexDir = panelDirection === 'along_length' ? 'flex-col' : 'flex-row';
+  const panelDim = panelDirection === 'along_length' ? { height: `${panelRowSize}%`, width: '100%' } : { width: `${panelRowSize}%`, height: '100%' };
+  const panelBorderDir = panelDirection === 'along_length' ? 'row' : 'col';
+
+
+  const renderPanels = (count: number, color: string) => (
+      Array.from({ length: count }).map((_, index) => (
+          <div key={`panel-${index}`} style={panelDim} >
+            <Panel color={color} direction={panelBorderDir} />
+          </div>
+      ))
+  );
+  
+  const boxWidthPercent = (boxWidthFt / width) * 100;
+  const boxHeightPercent = (boxWidthFt / length) * 100;
+  
+  const innerWidth = 100 - (2 * boxWidthPercent);
+  const innerHeight = 100 - (2 * boxHeightPercent);
+
+  const numBorderPanelsWidth = Math.ceil(boxWidthFt / PVC_PANEL_WIDTH_FT);
+  const numBorderPanelsLength = Math.ceil(boxWidthFt / PVC_PANEL_WIDTH_FT);
+  const numInnerPanels = numPanelRows - (2 * (panelDirection === 'along_length' ? numBorderPanelsLength : numBorderPanelsWidth));
+
 
   return (
     <div className="mb-8 w-full">
@@ -61,29 +91,41 @@ export default function PanelCeilingVisualizer({ results }: PanelCeilingVisualiz
         <CardContent className="p-0 h-full w-full bg-gray-200 dark:bg-gray-800 relative border">
           
           {/* Panels */}
-          <div className={cn(
-            "absolute inset-0 flex",
-            panelDirection === 'along_length' ? "flex-col" : "flex-row"
-          )}>
-            {Array.from({ length: numPanelRows }).map((_, index) => (
-              <div 
-                key={`panel-${index}`} 
-                className={cn("flex-shrink-0 relative", panelColorMap[color])}
-                style={{
-                   [panelDirection === 'along_length' ? 'height' : 'width']: `${panelRowSize}%`,
-                   [panelDirection === 'along_length' ? 'width' : 'height']: '100%',
-                }}
-              >
-                 <div className={cn(
-                  "absolute inset-0",
-                  panelVeinMap[color]
-                )} />
-                <div className={cn(
-                  "absolute inset-0 border-black/20",
-                  panelDirection === 'along_length' ? 'border-b' : 'border-r'
-                )} />
-              </div>
-            ))}
+          <div className={cn("absolute inset-0 flex", flexDir)}>
+             {designStyle === 'flat' && renderPanels(numPanelRows, primaryColor)}
+             {designStyle === 'box' && secondaryColor && (
+                <div className="w-full h-full relative flex" style={{ flexDirection: flexDir }}>
+                    {/* Top/Left Border */}
+                    <div className="flex" style={{ flexDirection: flexDir, flexBasis: panelDirection === 'along_length' ? `${boxHeightPercent}%` : `${boxWidthPercent}%` }}>
+                       {renderPanels(panelDirection === 'along_length' ? numBorderPanelsLength : numBorderPanelsWidth, secondaryColor)}
+                    </div>
+                    {/* Center Area + Side Borders */}
+                    <div className="flex" style={{ flex: 1, flexDirection: panelDirection === 'along_length' ? 'row' : 'col' }}>
+                        {/* Left/Top Border of Inner Box */}
+                        <div className="flex" style={{ flexDirection: flexDir, flexBasis: panelDirection === 'along_length' ? `${boxWidthPercent}%` : `${boxHeightPercent}%` }}>
+                             {renderPanels(numInnerPanels, secondaryColor)}
+                        </div>
+                        {/* Inner Box */}
+                        <div className="relative flex" style={{ flex: 1, flexDirection: flexDir }}>
+                             {renderPanels(numInnerPanels, primaryColor)}
+                             {useLed && (
+                                <div className={cn(
+                                    "absolute inset-0 border-2 border-transparent",
+                                    ledGlowMap[ledColor]
+                                )} />
+                             )}
+                        </div>
+                        {/* Right/Bottom Border of Inner Box */}
+                        <div className="flex" style={{ flexDirection: flexDir, flexBasis: panelDirection === 'along_length' ? `${boxWidthPercent}%` : `${boxHeightPercent}%` }}>
+                            {renderPanels(numInnerPanels, secondaryColor)}
+                        </div>
+                    </div>
+                     {/* Bottom/Right Border */}
+                    <div className="flex" style={{ flexDirection: flexDir, flexBasis: panelDirection === 'along_length' ? `${boxHeightPercent}%` : `${boxWidthPercent}%` }}>
+                       {renderPanels(panelDirection === 'along_length' ? numBorderPanelsLength : numBorderPanelsWidth, secondaryColor)}
+                    </div>
+                </div>
+             )}
           </div>
 
           {/* Lighting Sheen Overlay */}

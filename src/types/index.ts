@@ -1,6 +1,5 @@
 
 
-
 export interface CeilingCalculationResults {
   panels: number;
   crossTees: number;
@@ -119,13 +118,20 @@ export interface PanelCeilingCalculationResults {
   length: number;
   width: number;
   panelDirection: 'along_length' | 'along_width';
-  color: PanelCeilingColor,
+  
+  primaryColor: PanelCeilingColor,
+  secondaryColor?: PanelCeilingColor,
+  designStyle: 'flat' | 'box';
+  boxWidthFt: number;
+  useLed: boolean;
+  ledColor: 'warm-white' | 'cool-white';
 
   panels: number;
   mainRunners: number;
   crossTees: number;
   wallAngles: number;
   screws: number;
+  ledStripMeters: number;
   
   totalCost: number;
   panelsCost: number;
@@ -133,4 +139,5 @@ export interface PanelCeilingCalculationResults {
   crossTeesCost: number;
   wallAnglesCost: number;
   screwsCost: number;
+  ledStripCost: number;
 }
