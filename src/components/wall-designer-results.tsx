@@ -33,7 +33,7 @@ export default function WallDesignerResults({ results }: { results: WallDesigner
     materials.push({ name: "LED Strip", quantity: results.ledStripMeters, unit: "meters", description: `Around Feature Area (${results.ledColor})`, icon: <Lightbulb className="w-6 h-6 text-primary" />, cost: results.ledStripCost });
   }
   if (hasFeatureArea) {
-    materials.push({ name: "Feature Area", quantity: 1, unit: "area", description: `${results.featureArea.width}ft x ${results.featureArea.height}ft`, icon: <Tv className="w-6 h-6 text-primary" />, cost: results.featureAreaCost });
+    materials.push({ name: "Feature Area", quantity: 1, unit: "area", description: `${results.featureArea!.width}ft x ${results.featureArea!.height}ft`, icon: <Tv className="w-6 h-6 text-primary" />, cost: results.featureAreaCost });
   }
   
   if (hasCupboards) {

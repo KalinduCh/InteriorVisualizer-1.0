@@ -29,36 +29,26 @@ export interface CeilingCalculationResults {
   extraCost?: number;
 }
 
-export type PanelColor = 'white-gold' | 'teak' | 'black-gold' | 'light-brown' | 'custom';
+export type PanelColor = 'white-gold' | 'teak' | 'black-gold' | 'light-brown';
 
 export type FeatureAreaTexture = 'black-gold' | 'white-gold' | 'white-blue-gold' | 'white-dark-gold';
 export type MarbleSheet = 'marble-1' | 'marble-2' | 'marble-3' | 'marble-4' | 'marble-5' | 'marble-6';
+
+export type FeatureArea = {
+  width?: number;
+  height?: number;
+  designType: 'texture' | 'marble-sheet';
+  texture?: FeatureAreaTexture;
+  marbleSheet?: MarbleSheet;
+  blur?: boolean;
+  cost?: number;
+};
 
 export type TV = {
     enabled: boolean;
     size?: number;
     position?: 'center' | 'top' | 'bottom' | 'left' | 'right';
 };
-
-export type CustomPatternSegment = {
-  color: 'white-gold' | 'teak' | 'black-gold' | 'light-brown';
-  panels: number;
-};
-
-export type WallZone = {
-  id: string;
-  type: 'panels' | 'marble-sheet' | 'texture';
-  width: number;
-  height: number;
-  top: number;
-  left: number;
-  color?: PanelColor;
-  customPattern?: CustomPatternSegment[];
-  panelType?: '6-inch' | '1-ft';
-  texture?: FeatureAreaTexture;
-  marbleSheet?: MarbleSheet;
-  cost?: number;
-}
 
 export type Cupboard = {
     id: string;
@@ -75,18 +65,22 @@ export type Cupboard = {
     cost: number;
 };
 
-
 export interface WallDesignerCalculationResults {
   wallWidth: number;
   wallHeight: number;
   
-  zones: WallZone[];
+  panelType: '6-inch' | '1-ft';
+  panelColor: PanelColor;
+  panels: { color: PanelColor }[];
+
   panelsNeeded: number;
   clips: number;
   screws: number;
   rollPlugs: number;
 
   superNails?: number;
+
+  featureArea?: FeatureArea;
 
   ledStripMeters: number;
   ledColor?: 'warm-white' | 'cool-white';
@@ -99,12 +93,12 @@ export interface WallDesignerCalculationResults {
 
   // Costs for each item
   panelsCost?: number;
+  featureAreaCost?: number;
   clipsCost?: number;
   screwsCost?: number;
   plugsCost?: number;
   superNailsCost?: number;
   ledStripCost?: number;
-  zonesCost?: number;
   cupboardsCost?: number;
 }
 
@@ -137,5 +131,3 @@ export interface PanelCeilingCalculationResults {
   screwsCost: number;
   ledStripCost: number;
 }
-
-    

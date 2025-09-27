@@ -20,10 +20,20 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { WallDesignerCalculationResults, Cupboard, WallZone } from "@/types";
+import type { WallDesignerCalculationResults, Cupboard } from "@/types";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
+
+const featureAreaSchema = z.object({
+    width: z.coerce.number().min(0).optional(),
+    height: z.coerce.number().min(0).optional(),
+    designType: z.enum(['texture', 'marble-sheet']).default('texture'),
+    texture: z.enum(['black-gold', 'white-gold', 'white-blue-gold', 'white-dark-gold']).default('black-gold'),
+    marbleSheet: z.enum(['marble-1', 'marble-2', 'marble-3', 'marble-4', 'marble-5', 'marble-6']).default('marble-1'),
+    blur: z.boolean().default(false),
+    cost: z.coerce.number().min(0).optional(),
+});
 
 const tvSchema = z.object({
     enabled: z.boolean().default(false),
@@ -46,32 +56,15 @@ const cupboardSchema = z.object({
     cost: z.coerce.number().min(0).default(0),
 });
 
-const wallZoneSchema = z.object({
-    id: z.string(),
-    type: z.enum(['panels', 'marble-sheet', 'texture']).default('panels'),
-    width: z.coerce.number().min(0).default(10),
-    height: z.coerce.number().min(0).default(9.5),
-    top: z.coerce.number().default(0),
-    left: z.coerce.number().default(0),
-    color: z.enum(['white-gold', 'teak', 'black-gold', 'light-brown', 'custom']).default('teak'),
-    customPattern: z.array(z.object({
-        color: z.enum(['white-gold', 'teak', 'black-gold', 'light-brown']).default('white-gold'),
-        panels: z.coerce.number().min(1),
-    })).optional(),
-    panelType: z.enum(['6-inch', '1-ft']).default('6-inch'),
-    texture: z.enum(['black-gold', 'white-gold', 'white-blue-gold', 'white-dark-gold']).default('black-gold'),
-    marbleSheet: z.enum(['marble-1', 'marble-2', 'marble-3', 'marble-4', 'marble-5', 'marble-6']).default('marble-1'),
-    cost: z.coerce.number().min(0).default(0),
-});
-
-
 const formSchema = z.object({
   wallWidth: z.coerce.number().positive({ message: "Width must be a positive number." }).min(1),
   wallHeight: z.coerce.number().positive({ message: "Height must be a positive number." }).min(1),
   
+  panelColor: z.enum(['white-gold', 'teak', 'black-gold', 'light-brown']).default('teak'),
+  panelType: z.enum(['6-inch', '1-ft']).default('6-inch'),
   panelPrice: z.coerce.number().min(0).default(0),
   
-  zones: z.array(wallZoneSchema),
+  featureArea: featureAreaSchema.optional(),
   cupboards: z.array(cupboardSchema),
 
   clipsPerPanel: z.coerce.number().min(3).max(5).default(3),
@@ -84,7 +77,7 @@ const formSchema = z.object({
   
   ledStripPricePerMeter: z.coerce.number().min(0).default(0),
   ledColor: z.enum(['warm-white', 'cool-white']).default('warm-white'),
-  useLed: z.boolean().default(false), // This could be used for ambient wall lighting
+  useLed: z.boolean().default(false),
   tv: tvSchema,
 
   laborCost: z.coerce.number().min(0).default(0),
@@ -101,10 +94,9 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
     defaultValues: {
       wallWidth: 10,
       wallHeight: 9.5,
+      panelType: '6-inch',
+      panelColor: 'teak',
       panelPrice: 0,
-      zones: [
-        { id: `zone-${Date.now()}`, type: 'panels', width: 10, height: 9.5, top: 0, left: 0, color: 'teak', panelType: '6-inch', customPattern: [] }
-      ],
       cupboards: [],
       clipsPerPanel: 3,
       clipPrice: 0,
@@ -117,15 +109,18 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
       useLed: false,
       laborCost: 0,
       tv: { enabled: true, size: 55, position: 'center' },
+      featureArea: {
+          width: 5,
+          height: 8,
+          designType: 'texture',
+          texture: 'black-gold',
+          blur: false,
+          cost: 0,
+      }
     },
   });
 
   const { control, reset, watch, getValues, handleSubmit, setValue } = form;
-  
-  const { fields: zoneFields, append: appendZone, remove: removeZone } = useFieldArray({
-    control,
-    name: "zones"
-  });
 
   const { fields: cupboardFields, append: appendCupboard, remove: removeCupboard } = useFieldArray({
     control,
@@ -133,7 +128,7 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
   });
 
   const calculateMaterials = useCallback((values: z.infer<typeof formSchema>) => {
-    const { wallWidth, wallHeight, zones, cupboards } = values;
+    const { wallWidth, wallHeight, panelType, panelColor, featureArea, cupboards } = values;
 
     if (isNaN(wallWidth) || isNaN(wallHeight) || wallWidth <= 0 || wallHeight <= 0) {
       onCalculate(null);
@@ -141,38 +136,34 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
     }
     
     const PANEL_HEIGHT = 9.5;
+    const panelWidthInFeet = panelType === '1-ft' ? 1 : 0.5;
+
+    const featureAreaWidth = featureArea?.width ?? 0;
+    const panelWallWidth = wallWidth - featureAreaWidth;
+    
+    const panelsForWidth = Math.ceil(panelWallWidth / panelWidthInFeet);
     let totalPanelsNeeded = 0;
-    let panelsCost = 0;
-    let zonesCost = 0;
-
-    zones.forEach(zone => {
-      if (zone.type === 'panels') {
-        const panelWidthInFeet = zone.panelType === '1-ft' ? 1 : 0.5;
-        const panelsForWidth = Math.ceil(zone.width / panelWidthInFeet);
-        let panelsForZone = 0;
-        if (zone.height <= PANEL_HEIGHT) {
-            panelsForZone = panelsForWidth;
-        } else {
-            const extensionsPerPanel = Math.floor(PANEL_HEIGHT / (zone.height - PANEL_HEIGHT));
-            panelsForZone = panelsForWidth + Math.ceil(panelsForWidth / extensionsPerPanel);
-        }
-        totalPanelsNeeded += panelsForZone;
-      }
-      zonesCost += zone.cost || 0;
-    });
-
-    panelsCost = totalPanelsNeeded * (values.panelPrice || 0);
+    
+    if (wallHeight <= PANEL_HEIGHT) {
+        totalPanelsNeeded = panelsForWidth;
+    } else {
+        const extensionsPerPanel = Math.floor(PANEL_HEIGHT / (wallHeight - PANEL_HEIGHT));
+        totalPanelsNeeded = panelsForWidth + Math.ceil(panelsForWidth / extensionsPerPanel);
+    }
+    
+    const panels = Array(totalPanelsNeeded).fill({ color: panelColor });
+    const panelsCost = totalPanelsNeeded * (values.panelPrice || 0);
     
     const clipsPerPanel = values.clipsPerPanel || 3;
     const clips = totalPanelsNeeded * clipsPerPanel;
     const screws = clips;
     const rollPlugs = clips;
     
-    // This LED logic might need to be rethought - maybe per-zone LEDs? For now, it's a general value.
-    const ledStripMeters = values.useLed ? Math.ceil((wallWidth + wallHeight) * 2 * 0.3048) : 0;
+    const ledStripMeters = (values.useLed && featureArea?.width && featureArea.height) ? Math.ceil((featureArea.width + featureArea.height) * 2 * 0.3048) : 0;
     
     const laborCost = values.laborCost || 0;
 
+    const featureAreaCost = values.featureArea?.cost || 0;
     const clipsCost = clips * (values.clipPrice || 0);
     const screwsCost = screws * (values.screwPrice || 0);
     const plugsCost = rollPlugs * (values.plugPrice || 0);
@@ -180,17 +171,20 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
     const superNailsCost = (values.superNails || 0) * (values.superNailPrice || 0);
     const cupboardsCost = cupboards.reduce((acc, cupboard) => acc + (cupboard.cost || 0), 0);
     
-    const totalCost = panelsCost + zonesCost + clipsCost + screwsCost + plugsCost + ledStripCost + laborCost + superNailsCost + cupboardsCost;
+    const totalCost = panelsCost + featureAreaCost + clipsCost + screwsCost + plugsCost + ledStripCost + laborCost + superNailsCost + cupboardsCost;
     
     const results: WallDesignerCalculationResults = {
       wallWidth,
       wallHeight,
-      zones: values.zones,
+      panelType,
+      panelColor,
+      panels,
       panelsNeeded: totalPanelsNeeded,
       clips,
       screws,
       rollPlugs,
       superNails: values.superNails,
+      featureArea: values.featureArea,
       ledStripMeters,
       ledColor: values.ledColor,
       tv: values.tv,
@@ -198,19 +192,19 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
       laborCost: laborCost,
       totalCost,
       panelsCost,
+      featureAreaCost,
       clipsCost,
       screwsCost,
       plugsCost,
       superNailsCost,
       ledStripCost,
-      zonesCost,
       cupboardsCost,
     };
     onCalculate(results);
   }, [onCalculate]);
   
   useEffect(() => {
-    const subscription = watch((values, { name, type }) => {
+    const subscription = watch(() => {
       calculateMaterials(getValues());
     });
     calculateMaterials(getValues());
@@ -227,6 +221,7 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
   }
   
   const useTv = watch('tv.enabled');
+  const featureAreaDesignType = watch('featureArea.designType');
 
   return (
     <Card className="shadow-lg">
@@ -270,51 +265,37 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
 
           <Accordion type="multiple" className="w-full px-6" defaultValue={['item-1', 'item-2', 'item-3', 'item-4']}>
             <AccordionItem value="item-1">
-                <AccordionTrigger>Wall Zones</AccordionTrigger>
+                <AccordionTrigger>Panel Configuration</AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-4">
-                    {zoneFields.map((field, index) => {
-                        const zoneType = watch(`zones.${index}.type`);
-                        return (
-                            <div key={field.id} className="space-y-4 p-3 border rounded-lg relative">
-                                <div className="flex justify-between items-center">
-                                    <h4 className="font-medium text-sm">Zone {index + 1}</h4>
-                                    <Button type="button" variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => removeZone(index)}>
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                </div>
-                                <FormField control={control} name={`zones.${index}.type`} render={({ field }) => (<FormItem><FormLabel>Zone Type</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="panels">Fluted Panels</SelectItem><SelectItem value="marble-sheet">Marble Sheet</SelectItem><SelectItem value="texture">Texture</SelectItem></SelectContent></Select></FormItem>)} />
-                                <div className="grid grid-cols-2 gap-4">
-                                    <FormField control={control} name={`zones.${index}.width`} render={({ field }) => (<FormItem><FormLabel>Width (ft)</FormLabel><FormControl><Input type="number" {...field} step="0.1" /></FormControl></FormItem>)} />
-                                    <FormField control={control} name={`zones.${index}.height`} render={({ field }) => (<FormItem><FormLabel>Height (ft)</FormLabel><FormControl><Input type="number" {...field} step="0.1" /></FormControl></FormItem>)} />
-                                </div>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <FormField control={control} name={`zones.${index}.left`} render={({ field }) => (<FormItem><FormLabel>Offset Left (ft)</FormLabel><FormControl><Input type="number" {...field} step="0.1" /></FormControl></FormItem>)} />
-                                    <FormField control={control} name={`zones.${index}.top`} render={({ field }) => (<FormItem><FormLabel>Offset Top (ft)</FormLabel><FormControl><Input type="number" {...field} step="0.1" /></FormControl></FormItem>)} />
-                                </div>
-                                {zoneType === 'panels' && (
-                                    <>
-                                        <FormField control={control} name={`zones.${index}.panelType`} render={({ field }) => (<FormItem><FormLabel>Panel Size</FormLabel><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="6-inch" /></FormControl><FormLabel className="font-normal">6-inch</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="1-ft" /></FormControl><FormLabel className="font-normal">1-ft</FormLabel></FormItem></RadioGroup></FormItem>)} />
-                                        <FormField control={control} name={`zones.${index}.color`} render={({ field }) => (<FormItem><FormLabel>Panel Color</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="white-gold">White &amp; Gold</SelectItem><SelectItem value="teak">Teak</SelectItem><SelectItem value="black-gold">Black &amp; Gold</SelectItem><SelectItem value="light-brown">Light Brown</SelectItem></SelectContent></Select></FormItem>)} />
-                                    </>
-                                )}
-                                {zoneType === 'marble-sheet' && (
-                                    <FormField control={control} name={`zones.${index}.marbleSheet`} render={({ field }) => (<FormItem><FormLabel>Marble Sheet</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="marble-1">Marble Design 1</SelectItem><SelectItem value="marble-2">Marble Design 2</SelectItem><SelectItem value="marble-3">Marble Design 3</SelectItem><SelectItem value="marble-4">Marble Design 4</SelectItem><SelectItem value="marble-5">Marble Design 5</SelectItem><SelectItem value="marble-6">Marble Design 6</SelectItem></SelectContent></Select></FormItem>)} />
-                                )}
-                                {zoneType === 'texture' && (
-                                     <FormField control={control} name={`zones.${index}.texture`} render={({ field }) => (<FormItem><FormLabel>Texture</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="black-gold">Black Gold Marble</SelectItem><SelectItem value="white-gold">White Gold Marble</SelectItem><SelectItem value="white-blue-gold">White Blue Gold</SelectItem><SelectItem value="white-dark-gold">White Dark Gold</SelectItem></SelectContent></Select></FormItem>)} />
-                                )}
-                                <FormField control={control} name={`zones.${index}.cost`} render={({ field }) => (<FormItem><FormLabel>Zone Material Cost</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
-                            </div>
-                        )
-                    })}
-                    <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => appendZone({ id: `zone-${Date.now()}`, type: 'panels', width: 5, height: 9.5, top: 0, left: 0, color: 'teak', panelType: '6-inch' })}>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Add Zone
-                    </Button>
+                    <FormField control={control} name="panelType" render={({ field }) => (<FormItem><FormLabel>Panel Size</FormLabel><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4 pt-2"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="6-inch" /></FormControl><FormLabel className="font-normal">6-inch</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="1-ft" /></FormControl><FormLabel className="font-normal">1-ft</FormLabel></FormItem></RadioGroup></FormItem>)} />
+                    <FormField control={control} name="panelColor" render={({ field }) => (<FormItem><FormLabel>Panel Color</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="white-gold">White &amp; Gold</SelectItem><SelectItem value="teak">Teak</SelectItem><SelectItem value="black-gold">Black &amp; Gold</SelectItem><SelectItem value="light-brown">Light Brown</SelectItem></SelectContent></Select></FormItem>)} />
+                </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-2">
+                <AccordionTrigger>Feature Area</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                     <div className="grid grid-cols-2 gap-4">
+                        <FormField control={control} name="featureArea.width" render={({ field }) => (<FormItem><FormLabel>Width (ft)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? ''} step="0.1" /></FormControl></FormItem>)} />
+                        <FormField control={control} name="featureArea.height" render={({ field }) => (<FormItem><FormLabel>Height (ft)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? ''} step="0.1" /></FormControl></FormItem>)} />
+                    </div>
+                    <FormField control={control} name="featureArea.designType" render={({ field }) => (<FormItem><FormLabel>Design Type</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="texture">Texture</SelectItem><SelectItem value="marble-sheet">Marble Sheet</SelectItem></SelectContent></Select></FormItem>)} />
+
+                    {featureAreaDesignType === 'texture' && (
+                         <FormField control={control} name="featureArea.texture" render={({ field }) => (<FormItem><FormLabel>Texture</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="black-gold">Black Gold Marble</SelectItem><SelectItem value="white-gold">White Gold Marble</SelectItem><SelectItem value="white-blue-gold">White Blue Gold</SelectItem><SelectItem value="white-dark-gold">White Dark Gold</SelectItem></SelectContent></Select></FormItem>)} />
+                    )}
+                    {featureAreaDesignType === 'marble-sheet' && (
+                         <FormField control={control} name="featureArea.marbleSheet" render={({ field }) => (<FormItem><FormLabel>Marble Sheet</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="marble-1">Marble Design 1</SelectItem><SelectItem value="marble-2">Marble Design 2</SelectItem><SelectItem value="marble-3">Marble Design 3</SelectItem><SelectItem value="marble-4">Marble Design 4</SelectItem><SelectItem value="marble-5">Marble Design 5</SelectItem><SelectItem value="marble-6">Marble Design 6</SelectItem></SelectContent></Select></FormItem>)} />
+                    )}
+                    <FormField control={control} name="featureArea.cost" render={({ field }) => (<FormItem><FormLabel>Material Cost</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} /></FormControl></FormItem>)} />
+                     <div className="flex items-center space-x-2">
+                        <FormField control={control} name="featureArea.blur" render={({ field }) => (<FormItem><FormControl><Switch id="blur-switch" checked={field.value} onCheckedChange={field.onChange} /></FormControl></FormItem>)} />
+                        <label htmlFor="blur-switch" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Enable Glass/Blur Effect</label>
+                    </div>
                 </AccordionContent>
             </AccordionItem>
             
-            <AccordionItem value="item-2">
+            <AccordionItem value="item-3">
               <AccordionTrigger>Cupboards &amp; Shelving</AccordionTrigger>
               <AccordionContent className="space-y-4 pt-4">
                 {cupboardFields.map((field, index) => {
@@ -357,7 +338,7 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="item-3">
+            <AccordionItem value="item-4">
               <AccordionTrigger>Panel Fittings</AccordionTrigger>
               <AccordionContent className="space-y-4 pt-4">
                 <FormField
@@ -394,7 +375,7 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
               </AccordionContent>
             </AccordionItem>
 
-             <AccordionItem value="item-4">
+             <AccordionItem value="item-5">
                 <AccordionTrigger>TV &amp; Lighting</AccordionTrigger>
                 <AccordionContent className="space-y-6 pt-4">
                   <div className="space-y-4 p-4 border rounded-md">
@@ -448,7 +429,7 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
                   </div>
                   <div className="space-y-4 p-4 border rounded-md">
                       <div className="flex items-center justify-between">
-                        <FormLabel>Ambient LED Lighting</FormLabel>
+                        <FormLabel>Feature Area LED Lighting</FormLabel>
                         <FormField control={control} name="useLed" render={({ field }) => (<FormItem><FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl></FormItem>)} />
                       </div>
                        { watch('useLed') && (
@@ -462,7 +443,7 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
                   </div>
                 </AccordionContent>
              </AccordionItem>
-             <AccordionItem value="item-5">
+             <AccordionItem value="item-6">
               <AccordionTrigger>Labor &amp; Other Costs</AccordionTrigger>
               <AccordionContent className="space-y-4 pt-4">
                  <FormField control={control} name="laborCost" render={({ field }) => (<FormItem><FormLabel>Estimated Labor Cost</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? 0} step="0.01" /></FormControl></FormItem>)} />
@@ -479,5 +460,3 @@ export default function WallDesignerForm({ onCalculate, onReset }: WallDesignerF
     </Card>
   );
 }
-
-    

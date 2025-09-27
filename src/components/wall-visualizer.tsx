@@ -80,27 +80,73 @@ const TvComponent = ({ size, containerWidthFt, containerHeightFt }: { size: numb
     );
 };
 
-const CupboardComponent = ({ cupboard, wallWidth, wallHeight }: { cupboard: Cupboard, wallWidth: number, wallHeight: number }) => {
-    const style = {
-        position: 'absolute',
-        width: `${(cupboard.width / wallWidth) * 100}%`,
-        height: `${(cupboard.height / wallHeight) * 100}%`,
-        top: `${(cupboard.top / wallHeight) * 100}%`,
-        left: `${(cupboard.left / wallWidth) * 100}%`,
-    };
+const CupboardComponent = ({ cupboard, wallWidth, wallHeight, featureAreaWidth, featureAreaHeight }: { cupboard: Cupboard, wallWidth: number, wallHeight: number, featureAreaWidth: number, featureAreaHeight: number }) => {
+    const featureAreaLeft = (wallWidth - featureAreaWidth) / 2;
+    const featureAreaTop = (wallHeight - featureAreaHeight) / 2;
+
+    let style = {};
+
+    switch(cupboard.position) {
+        case 'top':
+            style = {
+                width: `${(featureAreaWidth / wallWidth) * 100}%`,
+                height: `${(cupboard.height / wallHeight) * 100}%`,
+                top: `${((featureAreaTop - cupboard.height) / wallHeight) * 100}%`,
+                left: `${(featureAreaLeft / wallWidth) * 100}%`,
+            };
+            break;
+        case 'bottom':
+             style = {
+                width: `${(featureAreaWidth / wallWidth) * 100}%`,
+                height: `${(cupboard.height / wallHeight) * 100}%`,
+                top: `${((featureAreaTop + featureAreaHeight) / wallHeight) * 100}%`,
+                left: `${(featureAreaLeft / wallWidth) * 100}%`,
+            };
+            break;
+        case 'left':
+            style = {
+                width: `${(cupboard.width / wallWidth) * 100}%`,
+                height: `${(featureAreaHeight / wallHeight) * 100}%`,
+                top: `${(featureAreaTop / wallHeight) * 100}%`,
+                left: `${((featureAreaLeft - cupboard.width) / wallWidth) * 100}%`,
+            };
+            break;
+        case 'right':
+             style = {
+                width: `${(cupboard.width / wallWidth) * 100}%`,
+                height: `${(featureAreaHeight / wallHeight) * 100}%`,
+                top: `${(featureAreaTop / wallHeight) * 100}%`,
+                left: `${((featureAreaLeft + featureAreaWidth) / wallWidth) * 100}%`,
+            };
+            break;
+        case 'manual':
+        default:
+             style = {
+                width: `${(cupboard.width / wallWidth) * 100}%`,
+                height: `${(cupboard.height / wallHeight) * 100}%`,
+                top: `${(cupboard.top / wallHeight) * 100}%`,
+                left: `${(cupboard.left / wallWidth) * 100}%`,
+            };
+            break;
+    }
     
     const shelfGap = 100 / (cupboard.shelves + 1);
 
     return (
         <div
-            style={style}
-            className={cn("border border-black/30 flex shadow-lg", panelColorMap[cupboard.color], cupboard.backlight && ledGlowMap['warm-white'])}
+            style={{...style, position: 'absolute' }}
+            className={cn("border border-black/30 flex shadow-lg", panelColorMap[cupboard.color], cupboard.backlight === 'outside' && ledGlowMap['warm-white'])}
         >
             <div className={cn("absolute inset-0", panelVeinMap[cupboard.color])} />
-            <div className="relative w-full h-full p-2 flex flex-col justify-around">
+             <div className={cn("relative w-full h-full p-2 flex", cupboard.orientation === 'vertical' ? 'flex-col' : 'flex-row')}>
                 {Array.from({ length: cupboard.shelves }).map((_, i) => (
-                    <div key={i} className="h-px bg-black/30"></div>
+                    <div 
+                        key={i} 
+                        className={cn("bg-black/20", cupboard.orientation === 'vertical' ? 'h-px w-full my-auto' : 'w-px h-full mx-auto')}
+                        style={cupboard.orientation === 'vertical' ? { top: `${(i + 1) * shelfGap}%`} : { left: `${(i + 1) * shelfGap}%`}}
+                    ></div>
                 ))}
+                {cupboard.backlight === 'inside' && <div className={cn("absolute inset-1", ledGlowMap['warm-white'])} />}
             </div>
         </div>
     );
@@ -110,7 +156,7 @@ const CupboardComponent = ({ cupboard, wallWidth, wallHeight }: { cupboard: Cupb
 export default function WallVisualizer({ results }: WallVisualizerProps) {
   const [zoom, setZoom] = useState(1);
   
-  if (!results || !results.wallWidth || !results.wallHeight || !results.panels || results.panels.length === 0) {
+  if (!results || !results.wallWidth || !results.wallHeight || !results.panels) {
     return (
        <div className="flex items-center justify-center h-full min-h-[200px] sm:min-h-[400px] bg-card rounded-lg border border-dashed mb-8">
           <p className="text-muted-foreground text-center p-4">Enter wall dimensions and select a panel type to start visualizing.</p>
@@ -122,13 +168,19 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
 
   const aspectRatio = wallWidth / wallHeight;
   
-  if (panels.length === 0) {
+  const hasFeatureArea = featureArea && (featureArea.width ?? 0) > 0 && (featureArea.height ?? 0) > 0;
+  const panelWidthInFeet = results.panelType === '1-ft' ? 1 : 0.5;
+  const featureAreaWidthFt = hasFeatureArea ? featureArea.width! : 0;
+  const panelWallWidthFt = wallWidth - featureAreaWidthFt;
+  const numPanels = Math.ceil(panelWallWidthFt / panelWidthInFeet);
+  
+  if (numPanels < 0) {
      return (
        <div className="mb-8 w-full">
         <h3 className="text-lg font-semibold text-center mb-2">2D Visualizer</h3>
         <Card className="relative overflow-hidden w-full" style={{ aspectRatio }}>
             <CardContent className="p-0 h-full w-full bg-muted/30 flex items-center justify-center">
-                 <p className="text-muted-foreground text-center p-4">Calculated panel quantity is zero.</p>
+                 <p className="text-destructive text-center p-4">Feature area cannot be wider than the wall.</p>
             </CardContent>
         </Card>
         <div className="flex justify-between text-sm text-muted-foreground mt-1">
@@ -139,20 +191,25 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
     );
   }
   
-  const panelWidthPercentage = (1 / panels.length) * 100;
-  const hasFeatureArea = featureArea && (featureArea.width ?? 0) > 0 && (featureArea.height ?? 0) > 0;
   const hasLed = ledStripMeters > 0;
   const showJoint = wallHeight > PANEL_HEIGHT_FT;
   const jointPositionPercentage = showJoint ? (PANEL_HEIGHT_FT / wallHeight) * 100 : 0;
 
 
-  const featureAreaWidth = hasFeatureArea ? (featureArea.width! / wallWidth) * 100 : 0;
-  const featureAreaHeight = hasFeatureArea ? (featureArea.height! / wallHeight) * 100 : 0;
+  const featureAreaWidthPercent = hasFeatureArea ? (featureArea.width! / wallWidth) * 100 : 0;
+  const featureAreaHeightPercent = hasFeatureArea ? (featureArea.height! / wallHeight) * 100 : 0;
   
   const featureAreaStyle = hasFeatureArea && featureArea.designType === 'texture' && featureArea.texture ? featureAreaTextureMap[featureArea.texture] : '';
   const featureAreaImage = hasFeatureArea && featureArea.designType === 'marble-sheet' && featureArea.marbleSheet ? marbleSheetImageMap[featureArea.marbleSheet] : null;
 
   const showTv = tv?.enabled && tv.size;
+
+  const numLeftPanels = Math.ceil(numPanels / 2);
+  const numRightPanels = Math.floor(numPanels / 2);
+  const leftPanelsWidthPercent = (numLeftPanels * panelWidthInFeet / wallWidth) * 100;
+  const rightPanelsWidthPercent = (numRightPanels * panelWidthInFeet / wallWidth) * 100;
+  const singlePanelWidthPercent = (panelWidthInFeet / panelWallWidthFt) * 100;
+
 
   return (
     <div className="mb-8 w-full">
@@ -175,40 +232,23 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
         >
           <Card className="relative overflow-hidden h-full w-full border">
             <CardContent className="p-0 h-full w-full bg-muted/30 flex flex-row relative">
-                {/* Wall Panels */}
-                {panels.map((panel, index) => {
-                    const panelStyle = {
-                        width: `${panelWidthPercentage}%`,
-                        height: '100%',
-                    };
-                    return (
-                        <div key={index} className={cn("border-r border-black/20 relative", panelColorMap[panel.color])} style={panelStyle}>
-                            <div className={cn("absolute inset-0", panelVeinMap[panel.color])} />
-                        </div>
-                    )
-                })}
                 
-                {/* Panel Joint Line */}
-                {showJoint && (
-                  <div 
-                    className="absolute left-0 w-full h-px bg-red-500 opacity-70"
-                    style={{ top: `${jointPositionPercentage}%` }}
-                    title={`Joint at ${PANEL_HEIGHT_FT} ft`}
-                  />
-                )}
-                
-                {/* Cupboards */}
-                {cupboards && cupboards.map(cupboard => (
-                    <CupboardComponent key={cupboard.id} cupboard={cupboard} wallWidth={wallWidth} wallHeight={wallHeight} />
-                ))}
+                {/* Left Wall Panels */}
+                <div className="h-full flex" style={{ width: `${leftPanelsWidthPercent}%` }}>
+                    {Array.from({ length: numLeftPanels }).map((_, index) => (
+                         <div key={`left-${index}`} className={cn("h-full border-r border-black/20 relative", panelColorMap[results.panelColor])} style={{ width: `${100 / numLeftPanels}%` }}>
+                            <div className={cn("absolute inset-0", panelVeinMap[results.panelColor])} />
+                         </div>
+                    ))}
+                </div>
 
                 {/* Feature Area */}
                 {hasFeatureArea && (
                     <div
                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-lg"
                        style={{
-                          width: `${featureAreaWidth}%`,
-                          height: `${featureAreaHeight}%`,
+                          width: `${featureAreaWidthPercent}%`,
+                          height: `${featureAreaHeightPercent}%`,
                        }}
                     >
                       <div className={cn(
@@ -224,6 +264,29 @@ export default function WallVisualizer({ results }: WallVisualizerProps) {
                       {showTv && hasFeatureArea && <TvComponent size={tv.size!} containerWidthFt={featureArea.width!} containerHeightFt={featureArea.height!} />}
                     </div>
                 )}
+                
+                 {/* Right Wall Panels */}
+                 <div className="h-full flex" style={{ width: `${rightPanelsWidthPercent}%` }}>
+                    {Array.from({ length: numRightPanels }).map((_, index) => (
+                         <div key={`right-${index}`} className={cn("h-full border-r border-black/20 relative", panelColorMap[results.panelColor])} style={{ width: `${100 / numRightPanels}%` }}>
+                            <div className={cn("absolute inset-0", panelVeinMap[results.panelColor])} />
+                         </div>
+                    ))}
+                </div>
+                
+                {/* Panel Joint Line */}
+                {showJoint && (
+                  <div 
+                    className="absolute left-0 w-full h-px bg-black/30 mix-blend-overlay"
+                    style={{ top: `${jointPositionPercentage}%` }}
+                    title={`Joint at ${PANEL_HEIGHT_FT} ft`}
+                  />
+                )}
+                
+                {/* Cupboards */}
+                {cupboards && cupboards.map(cupboard => (
+                    <CupboardComponent key={cupboard.id} cupboard={cupboard} wallWidth={wallWidth} wallHeight={wallHeight} featureAreaWidth={featureAreaWidthFt} featureAreaHeight={featureArea?.height || wallHeight} />
+                ))}
 
                 {/* TV on Main Wall (if no feature area) */}
                 {showTv && !hasFeatureArea && <TvComponent size={tv.size!} containerWidthFt={wallWidth} containerHeightFt={wallHeight} />}
