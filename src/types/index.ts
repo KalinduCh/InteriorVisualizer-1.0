@@ -1,3 +1,4 @@
+
 export interface CeilingCalculationResults {
   panels: number;
   crossTees: number;
@@ -162,4 +163,23 @@ export interface PanelCeilingCalculationResults {
     paperCutter: number;
     customItem1: number;
   };
+}
+
+export interface QuoteItem {
+  id: string;
+  name: string;
+  quantity: number;
+  unit: string;
+  cost: number;
+}
+
+export interface DealerQuote {
+  dealerName: string;
+  dealerContact: string;
+  customerName: string;
+  projectName: string;
+  items: QuoteItem[];
+  margin: number; // percentage
+  laborCost: number;
+  date: string;
 }

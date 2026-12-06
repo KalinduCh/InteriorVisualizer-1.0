@@ -1,10 +1,12 @@
+
 'use client';
 
-import type { PanelCeilingCalculationResults } from "@/types";
-import { CircleDollarSign, LayoutPanelLeft, Construction, Baseline, Minus, MoveHorizontal, Package, Pin, Lightbulb, Scissors, Hammer, Plus, Minus as MinusIcon, Link as LinkIcon, Maximize } from "lucide-react";
+import type { PanelCeilingCalculationResults, QuoteItem } from "@/types";
+import { CircleDollarSign, LayoutPanelLeft, Construction, Baseline, Minus, MoveHorizontal, Package, Pin, Lightbulb, Scissors, Hammer, Plus, Minus as MinusIcon, Link as LinkIcon, Maximize, FileText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import PanelCeilingVisualizer from "./panel-ceiling-visualizer";
+import QuoteDialog from "./quote-dialog";
 
 type EditableListItemProps = {
   icon: React.ReactNode;
@@ -78,6 +80,12 @@ export default function PanelCeilingResults({ results, onUpdateQuantity }: { res
     { key: 'customItem1Qty', name: results.customItem1Name, quantity: results.customItem1Qty, unit: "units", description: "Manually added", icon: <Package className="w-5 h-5 text-primary" />, cost: results.customItem1Cost }
   ] : [];
 
+  const allItemsForQuote: QuoteItem[] = [
+    ...materials.map(m => ({ id: m.key, name: m.name, quantity: m.quantity, unit: m.unit, cost: m.cost || 0 })),
+    ...tools.map(m => ({ id: m.key, name: m.name, quantity: m.quantity, unit: m.unit, cost: m.cost || 0 })),
+    ...customItems.map(m => ({ id: m.key, name: m.name, quantity: m.quantity, unit: m.unit, cost: m.cost || 0 }))
+  ].filter(i => i.quantity > 0);
+
   return (
     <div className="mt-4 lg:mt-0 space-y-6">
       <Card className="bg-primary/5 border-primary/20 shadow-sm">
@@ -94,6 +102,10 @@ export default function PanelCeilingResults({ results, onUpdateQuantity }: { res
           </div>
         </CardContent>
       </Card>
+
+      <div className="w-full">
+         <QuoteDialog items={allItemsForQuote} projectType="PVC Panel Ceiling" />
+      </div>
 
       {results.showVisualizer && <PanelCeilingVisualizer results={results} />}
       
@@ -146,7 +158,7 @@ export default function PanelCeilingResults({ results, onUpdateQuantity }: { res
                   <CircleDollarSign className="w-6 h-6 text-primary-foreground" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Grand Total</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Wholesale Total</p>
                   <p className="text-2xl sm:text-3xl font-extrabold text-accent">
                     LKR {results.totalCost.toLocaleString('en-US', { minimumFractionDigits: 0 })}
                   </p>
