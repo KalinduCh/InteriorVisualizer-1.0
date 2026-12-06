@@ -1,7 +1,7 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Construction, LayoutPanelLeft, PanelsTopLeft, Grid3x3, Briefcase } from 'lucide-react';
+import { Construction, LayoutPanelLeft, PanelsTopLeft, Grid3x3 } from 'lucide-react';
 import Image from 'next/image';
 
 export default function Home() {
@@ -18,39 +18,15 @@ export default function Home() {
       <main className="flex-grow container mx-auto p-4 md:p-8">
         <div className="text-center mb-12">
           <h2 className="text-4xl md:text-5xl font-extrabold font-headline text-foreground tracking-tight">
-            Interior Design & Wholesale Toolkit
+            Your Modern Interior Design Toolkit
           </h2>
           <p className="text-lg text-muted-foreground mt-3 max-w-3xl mx-auto">
-            Calculate materials, manage wholesale leads, and visualize your next project with our professional toolkit.
+            Calculate materials, visualize feature walls, and generate professional quotes for your next project.
           </p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {/* Business Hub Card */}
-          <Link href="/business">
-            <Card className="shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer h-full flex flex-col border-primary/20 bg-primary/5">
-              <CardHeader>
-                <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-lg bg-primary">
-                    <Briefcase className="w-8 h-8 text-primary-foreground" />
-                  </div>
-                  <div>
-                    <CardTitle>Wholesale Hub</CardTitle>
-                    <CardDescription>Prospecting & CRM for Dealers.</CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="flex-grow">
-                <div className="aspect-video relative rounded-md overflow-hidden bg-muted flex items-center justify-center">
-                  <Briefcase className="w-16 h-16 text-muted-foreground/30" />
-                </div>
-                <p className="text-sm text-muted-foreground mt-4 font-medium">
-                  Find shop owners, fabricators, and ceiling bass. Track territory growth and manage your wholesale expansion.
-                </p>
-              </CardContent>
-            </Card>
-          </Link>
-
+          {/* Suspended Ceiling Card */}
           <Link href="/ceiling">
             <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 cursor-pointer h-full flex flex-col">
               <CardHeader>
@@ -66,7 +42,7 @@ export default function Home() {
               </CardHeader>
               <CardContent className="flex-grow">
                 <div className="aspect-video relative rounded-md overflow-hidden">
-                  <Image src="https://picsum.photos/600/400" alt="Suspended Ceiling" fill className="object-cover" data-ai-hint="2x2 ceiling" />
+                  <Image src="https://picsum.photos/seed/ceiling/600/400" alt="Suspended Ceiling" fill className="object-cover" data-ai-hint="2x2 ceiling" />
                 </div>
                 <p className="text-sm text-muted-foreground mt-4">
                   Estimate panels, tees, wires, and costs for your suspended ceiling. Perfect for renovations and new constructions.
@@ -75,6 +51,7 @@ export default function Home() {
             </Card>
           </Link>
           
+          {/* Panel Ceiling Card */}
           <Link href="/panel-ceiling">
             <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 cursor-pointer h-full flex flex-col">
               <CardHeader>
@@ -90,7 +67,7 @@ export default function Home() {
               </CardHeader>
               <CardContent className="flex-grow">
                 <div className="aspect-video relative rounded-md overflow-hidden">
-                  <Image src="https://picsum.photos/600/400" alt="PVC Panel Ceiling" fill className="object-cover" data-ai-hint="PVC ceiling panel" />
+                  <Image src="https://picsum.photos/seed/pvc/600/400" alt="PVC Panel Ceiling" fill className="object-cover" data-ai-hint="PVC ceiling panel" />
                 </div>
                 <p className="text-sm text-muted-foreground mt-4">
                   Calculate materials for modern PVC i-Panel ceilings, including the GI framework, screws, and finishing accessories.
@@ -99,6 +76,7 @@ export default function Home() {
             </Card>
           </Link>
 
+          {/* Wall Designer Card */}
           <Link href="/wall-designer">
             <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 cursor-pointer h-full flex flex-col">
               <CardHeader>
@@ -114,7 +92,7 @@ export default function Home() {
               </CardHeader>
               <CardContent className="flex-grow">
                 <div className="aspect-video relative rounded-md overflow-hidden">
-                   <Image src="https://picsum.photos/600/400" alt="Modern Wall Design" fill className="object-cover" data-ai-hint="wall panel interior" />
+                   <Image src="https://picsum.photos/seed/wall/600/400" alt="Modern Wall Design" fill className="object-cover" data-ai-hint="wall panel interior" />
                 </div>
                 <p className="text-sm text-muted-foreground mt-4">
                   Design and visualize your feature wall with fluted panels, stickers, and LED strips. Calculate materials and costs in real-time.
