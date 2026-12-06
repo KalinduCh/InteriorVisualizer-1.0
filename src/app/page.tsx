@@ -1,7 +1,7 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Construction, LayoutPanelLeft, PanelsTopLeft, Grid3x3 } from 'lucide-react';
+import { Construction, LayoutPanelLeft, PanelsTopLeft, Grid3x3, Briefcase } from 'lucide-react';
 import Image from 'next/image';
 
 export default function Home() {
@@ -18,14 +18,39 @@ export default function Home() {
       <main className="flex-grow container mx-auto p-4 md:p-8">
         <div className="text-center mb-12">
           <h2 className="text-4xl md:text-5xl font-extrabold font-headline text-foreground tracking-tight">
-            Your Modern Interior Design Toolkit
+            Interior Design & Wholesale Toolkit
           </h2>
           <p className="text-lg text-muted-foreground mt-3 max-w-3xl mx-auto">
-            Calculate materials, estimate costs, and visualize your next project with our specialized tools. Get started by choosing a calculator below.
+            Calculate materials, manage wholesale leads, and visualize your next project with our professional toolkit.
           </p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          {/* Business Hub Card */}
+          <Link href="/business">
+            <Card className="shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer h-full flex flex-col border-primary/20 bg-primary/5">
+              <CardHeader>
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-lg bg-primary">
+                    <Briefcase className="w-8 h-8 text-primary-foreground" />
+                  </div>
+                  <div>
+                    <CardTitle>Wholesale Hub</CardTitle>
+                    <CardDescription>Prospecting & CRM for Dealers.</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="flex-grow">
+                <div className="aspect-video relative rounded-md overflow-hidden bg-muted flex items-center justify-center">
+                  <Briefcase className="w-16 h-16 text-muted-foreground/30" />
+                </div>
+                <p className="text-sm text-muted-foreground mt-4 font-medium">
+                  Find shop owners, fabricators, and ceiling bass. Track territory growth and manage your wholesale expansion.
+                </p>
+              </CardContent>
+            </Card>
+          </Link>
+
           <Link href="/ceiling">
             <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 cursor-pointer h-full flex flex-col">
               <CardHeader>
@@ -34,7 +59,7 @@ export default function Home() {
                     <PanelsTopLeft className="w-8 h-8 text-primary" />
                   </div>
                   <div>
-                    <CardTitle>Suspended Ceiling Calculator</CardTitle>
+                    <CardTitle>Suspended Ceiling</CardTitle>
                     <CardDescription>For 2x2 grid ceiling projects.</CardDescription>
                   </div>
                 </div>
@@ -75,7 +100,7 @@ export default function Home() {
           </Link>
 
           <Link href="/wall-designer">
-            <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 cursor-pointer h-full flex flex-col md:col-span-2 lg:col-span-1">
+            <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 cursor-pointer h-full flex flex-col">
               <CardHeader>
                  <div className="flex items-center gap-4">
                   <div className="p-3 rounded-lg bg-primary/10">

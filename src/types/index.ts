@@ -183,3 +183,26 @@ export interface DealerQuote {
   laborCost: number;
   date: string;
 }
+
+// Business Types
+export type LeadStatus = 'cold' | 'interested' | 'active-dealer';
+export type LeadType = 'shop' | 'fabricator' | 'contractor' | 'bass';
+
+export interface BusinessLead {
+  id: string;
+  name: string;
+  type: LeadType;
+  status: LeadStatus;
+  contact: string;
+  address: string;
+  town: string;
+  socialLinks: {
+    facebook?: string;
+    instagram?: string;
+  };
+  coordinates: {
+    x: number;
+    y: number;
+  };
+  distance?: number;
+}
