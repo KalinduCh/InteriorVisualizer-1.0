@@ -89,11 +89,11 @@ export default function PanelCeilingResults({ results, onUpdateQuantity }: { res
           </CardHeader>
           <CardContent className="p-0">
              <ul className="divide-y">
-                {materials.map((m) => (
+                {materials.map(({ key, ...rest }) => (
                   <EditableListItem
-                    key={m.key}
-                    {...m}
-                    onUpdate={(delta) => onUpdateQuantity(m.key as any, delta)}
+                    key={key}
+                    {...rest}
+                    onUpdate={(delta) => onUpdateQuantity(key as any, delta)}
                   />
                 ))}
             </ul>
@@ -107,11 +107,11 @@ export default function PanelCeilingResults({ results, onUpdateQuantity }: { res
             </CardHeader>
             <CardContent className="p-0">
               <ul className="divide-y">
-                  {[...tools, ...customItems].map((m) => (
+                  {[...tools, ...customItems].map(({ key, ...rest }) => (
                     <EditableListItem
-                      key={m.key}
-                      {...m}
-                      onUpdate={(delta) => onUpdateQuantity(m.key as any, delta)}
+                      key={key}
+                      {...rest}
+                      onUpdate={(delta) => onUpdateQuantity(key as any, delta)}
                     />
                   ))}
               </ul>
