@@ -19,6 +19,46 @@ export default function PanelCeilingPage() {
     setResults(null);
   }, []);
 
+  const handleUpdateQuantity = useCallback((key: keyof PanelCeilingCalculationResults, delta: number) => {
+    setResults((prev) => {
+      if (!prev) return null;
+      
+      const newQty = Math.max(0, (prev[key] as number) + delta);
+      const newResults = { ...prev, [key]: newQty };
+
+      // Re-calculate costs
+      if (key === 'panels') newResults.panelsCost = newQty * prev.prices.panel;
+      if (key === 'topCorners') newResults.topCornersCost = newQty * prev.prices.topCorner;
+      if (key === 'giL') newResults.giLCost = newQty * prev.prices.giL;
+      if (key === 'giC') newResults.giCCost = newQty * prev.prices.giC;
+      if (key === 'rivets') newResults.rivetsCost = newQty * prev.prices.rivet;
+      if (key === 'nails') newResults.nailsCost = newQty * prev.prices.nail;
+      if (key === 'gum') newResults.gumCost = newQty * prev.prices.gum;
+      if (key === 'ledLights') newResults.ledLightsCost = newQty * prev.prices.ledLight;
+      if (key === 'superNails') newResults.superNailsCost = newQty * prev.prices.superNail;
+      if (key === 'rivetGuns') newResults.rivetGunsCost = newQty * prev.prices.rivetGun;
+      if (key === 'paperCutters') newResults.paperCuttersCost = newQty * prev.prices.paperCutter;
+      if (key === 'customItem1Qty') newResults.customItem1Cost = newQty * prev.prices.customItem1;
+
+      // Update total
+      newResults.totalCost = 
+        newResults.panelsCost + 
+        newResults.topCornersCost + 
+        newResults.giLCost + 
+        newResults.giCCost + 
+        newResults.rivetsCost + 
+        newResults.nailsCost + 
+        newResults.gumCost +
+        newResults.ledLightsCost +
+        newResults.superNailsCost +
+        newResults.rivetGunsCost +
+        newResults.paperCuttersCost +
+        newResults.customItem1Cost;
+
+      return newResults;
+    });
+  }, []);
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="border-b sticky top-0 bg-background/95 backdrop-blur z-10">
@@ -46,7 +86,7 @@ export default function PanelCeilingPage() {
             <PanelCeilingForm onCalculate={handleCalculate} onReset={handleReset} />
           </div>
           <div className="lg:col-span-3">
-            <PanelCeilingResults results={results} />
+            <PanelCeilingResults results={results} onUpdateQuantity={handleUpdateQuantity} />
           </div>
         </div>
       </main>

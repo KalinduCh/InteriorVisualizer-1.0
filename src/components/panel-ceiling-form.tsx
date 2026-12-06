@@ -19,7 +19,6 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { PanelCeilingCalculationResults } from "@/types";
 
 const formSchema = z.object({
@@ -35,6 +34,20 @@ const formSchema = z.object({
   rivetPrice: z.coerce.number().min(0).default(0),
   nailPrice: z.coerce.number().min(0).default(0),
   gumPrice: z.coerce.number().min(0).default(0),
+
+  // Additional Items
+  ledLights: z.coerce.number().min(0).default(0),
+  ledLightPrice: z.coerce.number().min(0).default(0),
+  superNails: z.coerce.number().min(0).default(0),
+  superNailPrice: z.coerce.number().min(0).default(0),
+  rivetGuns: z.coerce.number().min(0).default(0),
+  rivetGunPrice: z.coerce.number().min(0).default(0),
+  paperCutters: z.coerce.number().min(0).default(0),
+  paperCutterPrice: z.coerce.number().min(0).default(0),
+
+  customItem1Name: z.string().optional(),
+  customItem1Qty: z.coerce.number().min(0).default(0),
+  customItem1Price: z.coerce.number().min(0).default(0),
 });
 
 type PanelCeilingFormProps = {
@@ -57,6 +70,17 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       rivetPrice: 0,
       nailPrice: 0,
       gumPrice: 0,
+      ledLights: 0,
+      ledLightPrice: 0,
+      superNails: 0,
+      superNailPrice: 0,
+      rivetGuns: 0,
+      rivetGunPrice: 0,
+      paperCutters: 0,
+      paperCutterPrice: 0,
+      customItem1Name: '',
+      customItem1Qty: 0,
+      customItem1Price: 0,
     },
   });
 
@@ -74,28 +98,15 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
     const perimeter = 2 * (length + width);
     const sheetLength = parseInt(sheetSize);
 
-    // Sheets: SQFT / sheetLength (since width is 1ft)
     const panels = Math.ceil(sqft / sheetLength);
-    
-    // Top Corner (10ft): Perimeter / 10
     const topCorners = Math.ceil(perimeter / 10);
-    
-    // GI L (8ft): Perimeter / 8
     const giL = Math.ceil(perimeter / 8);
-    
-    // GI C (8ft): SQFT / 8
     const giC = Math.ceil(sqft / 8);
-    
-    // Pop Rivet per 100sqft is 150
     const rivets = Math.ceil((sqft / 100) * 150);
-    
-    // Concrete nails per 100sqft is 50
     const nails = Math.ceil((sqft / 100) * 50);
-    
-    // Powernail Gum: 1 for 100sqft
     const gum = Math.ceil(sqft / 100);
 
-    // Cost Calculation
+    // Costs
     const panelsCost = panels * values.panelPrice;
     const topCornersCost = topCorners * values.topCornerPrice;
     const giLCost = giL * values.giLPrice;
@@ -104,7 +115,14 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
     const nailsCost = nails * values.nailPrice;
     const gumCost = gum * values.gumPrice;
     
-    const totalCost = panelsCost + topCornersCost + giLCost + giCCost + rivetsCost + nailsCost + gumCost;
+    const ledLightsCost = (values.ledLights || 0) * (values.ledLightPrice || 0);
+    const superNailsCost = (values.superNails || 0) * (values.superNailPrice || 0);
+    const rivetGunsCost = (values.rivetGuns || 0) * (values.rivetGunPrice || 0);
+    const paperCuttersCost = (values.paperCutters || 0) * (values.paperCutterPrice || 0);
+    const customItem1Cost = (values.customItem1Qty || 0) * (values.customItem1Price || 0);
+
+    const totalCost = panelsCost + topCornersCost + giLCost + giCCost + rivetsCost + nailsCost + gumCost + 
+                      ledLightsCost + superNailsCost + rivetGunsCost + paperCuttersCost + customItem1Cost;
 
     const results: PanelCeilingCalculationResults = {
       length,
@@ -118,6 +136,13 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       rivets,
       nails,
       gum,
+      ledLights: values.ledLights,
+      superNails: values.superNails,
+      rivetGuns: values.rivetGuns,
+      paperCutters: values.paperCutters,
+      customItem1Name: values.customItem1Name,
+      customItem1Qty: values.customItem1Qty,
+      customItem1Price: values.customItem1Price,
       panelsCost,
       topCornersCost,
       giLCost,
@@ -125,7 +150,26 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       rivetsCost,
       nailsCost,
       gumCost,
+      ledLightsCost,
+      superNailsCost,
+      rivetGunsCost,
+      paperCuttersCost,
+      customItem1Cost,
       totalCost,
+      prices: {
+        panel: values.panelPrice,
+        topCorner: values.topCornerPrice,
+        giL: values.giLPrice,
+        giC: values.giCPrice,
+        rivet: values.rivetPrice,
+        nail: values.nailPrice,
+        gum: values.gumPrice,
+        ledLight: values.ledLightPrice,
+        superNail: values.superNailPrice,
+        rivetGun: values.rivetGunPrice,
+        paperCutter: values.paperCutterPrice,
+        customItem1: values.customItem1Price,
+      }
     };
     
     onCalculate(results);
@@ -157,6 +201,17 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       rivetPrice: 0,
       nailPrice: 0,
       gumPrice: 0,
+      ledLights: 0,
+      ledLightPrice: 0,
+      superNails: 0,
+      superNailPrice: 0,
+      rivetGuns: 0,
+      rivetGunPrice: 0,
+      paperCutters: 0,
+      paperCutterPrice: 0,
+      customItem1Name: '',
+      customItem1Qty: 0,
+      customItem1Price: 0,
     });
     onReset();
   }
@@ -214,26 +269,9 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
                 </FormItem>
               )}
             />
-
-            <FormField
-              control={control}
-              name="panelDirection"
-              render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel>Panel Direction</FormLabel>
-                  <FormControl>
-                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                      <FormItem className="flex items-center space-x-3 space-y-0"><FormControl><RadioGroupItem value="along_length" /></FormControl><FormLabel className="font-normal">Run panels along the length</FormLabel></FormItem>
-                      <FormItem className="flex items-center space-x-3 space-y-0"><FormControl><RadioGroupItem value="along_width" /></FormControl><FormLabel className="font-normal">Run panels along the width</FormLabel></FormItem>
-                    </RadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
           </CardContent>
           
-          <Accordion type="single" collapsible className="w-full px-6" defaultValue="item-1">
+          <Accordion type="multiple" className="w-full px-6" defaultValue={["item-1"]}>
             <AccordionItem value="item-1">
               <AccordionTrigger>Material Prices</AccordionTrigger>
               <AccordionContent className="space-y-4 pt-4">
@@ -244,6 +282,35 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
                  <FormField control={control} name="rivetPrice" render={({ field }) => (<FormItem><FormLabel>Pop Rivet Price (per piece)</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
                  <FormField control={control} name="nailPrice" render={({ field }) => (<FormItem><FormLabel>Concrete Nail Price (per piece)</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
                  <FormField control={control} name="gumPrice" render={({ field }) => (<FormItem><FormLabel>Powernail Gum Price</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
+              </AccordionContent>
+            </AccordionItem>
+            
+            <AccordionItem value="item-2">
+              <AccordionTrigger>Additional Items & Tools</AccordionTrigger>
+              <AccordionContent className="space-y-4 pt-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField control={control} name="ledLights" render={({ field }) => (<FormItem><FormLabel>LED Lights (Qty)</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
+                  <FormField control={control} name="ledLightPrice" render={({ field }) => (<FormItem><FormLabel>Price/Light</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField control={control} name="superNails" render={({ field }) => (<FormItem><FormLabel>Super Nails (Qty)</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
+                  <FormField control={control} name="superNailPrice" render={({ field }) => (<FormItem><FormLabel>Price/Nail</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField control={control} name="rivetGuns" render={({ field }) => (<FormItem><FormLabel>Rivet Guns (Qty)</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
+                  <FormField control={control} name="rivetGunPrice" render={({ field }) => (<FormItem><FormLabel>Price/Gun</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField control={control} name="paperCutters" render={({ field }) => (<FormItem><FormLabel>Paper Cutters (Qty)</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
+                  <FormField control={control} name="paperCutterPrice" render={({ field }) => (<FormItem><FormLabel>Price/Cutter</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
+                </div>
+                <div className="space-y-2 border-t pt-4">
+                  <FormField control={control} name="customItem1Name" render={({ field }) => (<FormItem><FormLabel>Manual Item Name</FormLabel><FormControl><Input placeholder="e.g. Scaffolding" {...field} /></FormControl></FormItem>)} />
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField control={control} name="customItem1Qty" render={({ field }) => (<FormItem><FormLabel>Quantity</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
+                    <FormField control={control} name="customItem1Price" render={({ field }) => (<FormItem><FormLabel>Price/Unit</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
+                  </div>
+                </div>
               </AccordionContent>
             </AccordionItem>
           </Accordion>

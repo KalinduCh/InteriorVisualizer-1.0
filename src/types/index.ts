@@ -118,6 +118,15 @@ export interface PanelCeilingCalculationResults {
   nails: number;
   gum: number;
 
+  // Additional Items
+  ledLights: number;
+  superNails: number;
+  rivetGuns: number;
+  paperCutters: number;
+  customItem1Name?: string;
+  customItem1Qty: number;
+  customItem1Price: number;
+
   panelsCost: number;
   topCornersCost: number;
   giLCost: number;
@@ -126,5 +135,27 @@ export interface PanelCeilingCalculationResults {
   nailsCost: number;
   gumCost: number;
   
+  ledLightsCost: number;
+  superNailsCost: number;
+  rivetGunsCost: number;
+  paperCuttersCost: number;
+  customItem1Cost: number;
+  
   totalCost: number;
+
+  // Unit prices for calculations during manual adjustment
+  prices: {
+    panel: number;
+    topCorner: number;
+    giL: number;
+    giC: number;
+    rivet: number;
+    nail: number;
+    gum: number;
+    ledLight: number;
+    superNail: number;
+    rivetGun: number;
+    paperCutter: number;
+    customItem1: number;
+  };
 }
