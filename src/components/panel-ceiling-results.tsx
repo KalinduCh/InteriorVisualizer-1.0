@@ -2,7 +2,7 @@
 'use client';
 
 import type { PanelCeilingCalculationResults } from "@/types";
-import { CircleDollarSign, LayoutPanelLeft, Construction, Baseline, Minus, MoveHorizontal, Package, Pin, Lightbulb, Scissors, Hammer, Plus, Minus as MinusIcon } from "lucide-react";
+import { CircleDollarSign, LayoutPanelLeft, Construction, Baseline, Minus, MoveHorizontal, Package, Pin, Lightbulb, Scissors, Hammer, Plus, Minus as MinusIcon, Link as LinkIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -59,6 +59,7 @@ export default function PanelCeilingResults({ results, onUpdateQuantity }: { res
   const materials = [
     { key: 'panels', name: `PVC Sheets (1ft x ${results.sheetLength}ft)`, quantity: results.panels, unit: "sheets", description: "Standard coverage", icon: <LayoutPanelLeft className="w-6 h-6 text-primary" />, cost: results.panelsCost },
     { key: 'topCorners', name: "Top Corners", quantity: results.topCorners, unit: "pieces", description: "10ft pieces", icon: <Baseline className="w-6 h-6 text-primary" />, cost: results.topCornersCost },
+    { key: 'hCorners', name: "H-Corners", quantity: results.hCorners, unit: "pieces", description: "For joining sheets (10ft)", icon: <LinkIcon className="w-6 h-6 text-primary" />, cost: results.hCornersCost },
     { key: 'giL', name: "GI L", quantity: results.giL, unit: "pieces", description: "8ft L-sections", icon: <MoveHorizontal className="w-6 h-6 text-primary" />, cost: results.giLCost },
     { key: 'giC', name: "GI C", quantity: results.giC, unit: "pieces", description: "8ft C-sections", icon: <Minus className="w-6 h-6 text-primary" />, cost: results.giCCost },
     { key: 'rivets', name: "Pop Rivets", quantity: results.rivets, unit: "pcs", description: "150 per 100sqft", icon: <Pin className="w-6 h-6 text-primary" />, cost: results.rivetsCost },

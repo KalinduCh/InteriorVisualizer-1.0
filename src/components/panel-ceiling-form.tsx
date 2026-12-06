@@ -29,6 +29,7 @@ const formSchema = z.object({
 
   panelPrice: z.coerce.number().min(0).default(0),
   topCornerPrice: z.coerce.number().min(0).default(0),
+  hCornerPrice: z.coerce.number().min(0).default(0),
   giLPrice: z.coerce.number().min(0).default(0),
   giCPrice: z.coerce.number().min(0).default(0),
   rivetPrice: z.coerce.number().min(0).default(0),
@@ -65,6 +66,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       sheetSize: '10',
       panelPrice: 0,
       topCornerPrice: 0,
+      hCornerPrice: 0,
       giLPrice: 0,
       giCPrice: 0,
       rivetPrice: 0,
@@ -87,7 +89,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
   const { handleSubmit, control, reset, watch, getValues } = form;
 
   const calculateMaterials = useCallback((values: z.infer<typeof formSchema>) => {
-    const { length, width, sheetSize } = values;
+    const { length, width, sheetSize, panelDirection } = values;
 
     if (isNaN(length) || isNaN(width) || length <= 0 || width <= 0) {
       onCalculate(null);
@@ -98,10 +100,21 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
     const perimeter = 2 * (length + width);
     const sheetLength = parseInt(sheetSize);
 
+    // Panel calculation
     const panels = Math.ceil(sqft / sheetLength);
+    
+    // Corners and Framework
     const topCorners = Math.ceil(perimeter / 10);
     const giL = Math.ceil(perimeter / 8);
     const giC = Math.ceil(sqft / 8);
+
+    // H-Corner logic for joints
+    const span = panelDirection === 'along_length' ? length : width;
+    const widthPerp = panelDirection === 'along_length' ? width : length;
+    const jointsPerRow = Math.floor((span - 0.01) / sheetLength);
+    const hCorners = jointsPerRow > 0 ? Math.ceil((jointsPerRow * widthPerp) / 10) : 0;
+
+    // Hardware
     const rivets = Math.ceil((sqft / 100) * 150);
     const nails = Math.ceil((sqft / 100) * 50);
     const gum = Math.ceil(sqft / 100);
@@ -109,6 +122,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
     // Costs
     const panelsCost = panels * values.panelPrice;
     const topCornersCost = topCorners * values.topCornerPrice;
+    const hCornersCost = hCorners * values.hCornerPrice;
     const giLCost = giL * values.giLPrice;
     const giCCost = giC * values.giCPrice;
     const rivetsCost = rivets * values.rivetPrice;
@@ -121,16 +135,17 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
     const paperCuttersCost = (values.paperCutters || 0) * (values.paperCutterPrice || 0);
     const customItem1Cost = (values.customItem1Qty || 0) * (values.customItem1Price || 0);
 
-    const totalCost = panelsCost + topCornersCost + giLCost + giCCost + rivetsCost + nailsCost + gumCost + 
+    const totalCost = panelsCost + topCornersCost + hCornersCost + giLCost + giCCost + rivetsCost + nailsCost + gumCost + 
                       ledLightsCost + superNailsCost + rivetGunsCost + paperCuttersCost + customItem1Cost;
 
     const results: PanelCeilingCalculationResults = {
       length,
       width,
-      panelDirection: values.panelDirection,
+      panelDirection,
       sheetLength,
       panels,
       topCorners,
+      hCorners,
       giL,
       giC,
       rivets,
@@ -145,6 +160,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       customItem1Price: values.customItem1Price,
       panelsCost,
       topCornersCost,
+      hCornersCost,
       giLCost,
       giCCost,
       rivetsCost,
@@ -159,6 +175,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       prices: {
         panel: values.panelPrice,
         topCorner: values.topCornerPrice,
+        hCorner: values.hCornerPrice,
         giL: values.giLPrice,
         giC: values.giCPrice,
         rivet: values.rivetPrice,
@@ -196,6 +213,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       sheetSize: '10',
       panelPrice: 0,
       topCornerPrice: 0,
+      hCornerPrice: 0,
       giLPrice: 0,
       giCPrice: 0,
       rivetPrice: 0,
@@ -222,7 +240,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
         <form onSubmit={handleSubmit(onSubmit)}>
           <CardHeader>
             <CardTitle>Flat Ceiling Dimensions & Size</CardTitle>
-            <CardDescription>Enter dimensions and select sheet size.</CardDescription>
+            <CardDescription>Enter dimensions and select configuration.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
@@ -254,21 +272,39 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
               />
             </div>
             
-            <FormField
-              control={control}
-              name="sheetSize"
-              render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel>Sheet Size</FormLabel>
-                  <FormControl>
-                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4">
-                      <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="10" /></FormControl><FormLabel className="font-normal">1ft x 10ft</FormLabel></FormItem>
-                      <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="12" /></FormControl><FormLabel className="font-normal">1ft x 12ft</FormLabel></FormItem>
-                    </RadioGroup>
-                  </FormControl>
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={control}
+                name="sheetSize"
+                render={({ field }) => (
+                  <FormItem className="space-y-3">
+                    <FormLabel>Sheet Size</FormLabel>
+                    <FormControl>
+                      <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
+                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="10" /></FormControl><FormLabel className="font-normal">1ft x 10ft</FormLabel></FormItem>
+                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="12" /></FormControl><FormLabel className="font-normal">1ft x 12ft</FormLabel></FormItem>
+                      </RadioGroup>
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={control}
+                name="panelDirection"
+                render={({ field }) => (
+                  <FormItem className="space-y-3">
+                    <FormLabel>Running Along</FormLabel>
+                    <FormControl>
+                      <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
+                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="along_length" /></FormControl><FormLabel className="font-normal">Length</FormLabel></FormItem>
+                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="along_width" /></FormControl><FormLabel className="font-normal">Width</FormLabel></FormItem>
+                      </RadioGroup>
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            </div>
           </CardContent>
           
           <Accordion type="multiple" className="w-full px-6" defaultValue={["item-1"]}>
@@ -277,6 +313,7 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
               <AccordionContent className="space-y-4 pt-4">
                  <FormField control={control} name="panelPrice" render={({ field }) => (<FormItem><FormLabel>PVC Sheet Price</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
                  <FormField control={control} name="topCornerPrice" render={({ field }) => (<FormItem><FormLabel>Top Corner Price (10ft)</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
+                 <FormField control={control} name="hCornerPrice" render={({ field }) => (<FormItem><FormLabel>H-Corner Price (10ft)</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
                  <FormField control={control} name="giLPrice" render={({ field }) => (<FormItem><FormLabel>GI L Price (8ft)</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
                  <FormField control={control} name="giCPrice" render={({ field }) => (<FormItem><FormLabel>GI C Price (8ft)</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />
                  <FormField control={control} name="rivetPrice" render={({ field }) => (<FormItem><FormLabel>Pop Rivet Price (per piece)</FormLabel><FormControl><Input type="number" {...field} step="0.01" /></FormControl></FormItem>)} />

@@ -112,6 +112,7 @@ export interface PanelCeilingCalculationResults {
   
   panels: number;
   topCorners: number;
+  hCorners: number;
   giL: number;
   giC: number;
   rivets: number;
@@ -129,6 +130,7 @@ export interface PanelCeilingCalculationResults {
 
   panelsCost: number;
   topCornersCost: number;
+  hCornersCost: number;
   giLCost: number;
   giCCost: number;
   rivetsCost: number;
@@ -147,6 +149,7 @@ export interface PanelCeilingCalculationResults {
   prices: {
     panel: number;
     topCorner: number;
+    hCorner: number;
     giL: number;
     giC: number;
     rivet: number;

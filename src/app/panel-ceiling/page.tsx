@@ -29,6 +29,7 @@ export default function PanelCeilingPage() {
       // Re-calculate costs
       if (key === 'panels') newResults.panelsCost = newQty * prev.prices.panel;
       if (key === 'topCorners') newResults.topCornersCost = newQty * prev.prices.topCorner;
+      if (key === 'hCorners') newResults.hCornersCost = newQty * prev.prices.hCorner;
       if (key === 'giL') newResults.giLCost = newQty * prev.prices.giL;
       if (key === 'giC') newResults.giCCost = newQty * prev.prices.giC;
       if (key === 'rivets') newResults.rivetsCost = newQty * prev.prices.rivet;
@@ -44,6 +45,7 @@ export default function PanelCeilingPage() {
       newResults.totalCost = 
         newResults.panelsCost + 
         newResults.topCornersCost + 
+        newResults.hCornersCost + 
         newResults.giLCost + 
         newResults.giCCost + 
         newResults.rivetsCost + 
