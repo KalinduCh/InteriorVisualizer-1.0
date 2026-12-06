@@ -57,7 +57,7 @@ export default function PanelCeilingResults({ results, onUpdateQuantity }: { res
   const sqft = results.length * results.width;
   
   const materials = [
-    { key: 'panels', name: `PVC Sheets (1ft x ${results.sheetLength}ft)`, quantity: results.panels, unit: "sheets", description: "Standard coverage", icon: <LayoutPanelLeft className="w-5 h-5 text-primary" />, cost: results.panelsCost },
+    { key: 'panels', name: `PVC Sheets (1ft x ${results.sheetLength}ft)`, quantity: results.panels, unit: "sheets", description: `Color: ${results.panelColor}`, icon: <LayoutPanelLeft className="w-5 h-5 text-primary" />, cost: results.panelsCost },
     { key: 'topCorners', name: "Top Corners", quantity: results.topCorners, unit: "pieces", description: "10ft strips", icon: <Baseline className="w-5 h-5 text-primary" />, cost: results.topCornersCost },
     { key: 'hCorners', name: "H-Corners", quantity: results.hCorners, unit: "pieces", description: "For joining sheets (10ft)", icon: <LinkIcon className="w-5 h-5 text-primary" />, cost: results.hCornersCost },
     { key: 'giL', name: "GI L", quantity: results.giL, unit: "pieces", description: "8ft L-sections", icon: <MoveHorizontal className="w-5 h-5 text-primary" />, cost: results.giLCost },
@@ -95,7 +95,7 @@ export default function PanelCeilingResults({ results, onUpdateQuantity }: { res
         </CardContent>
       </Card>
 
-      <PanelCeilingVisualizer results={results} />
+      {results.showVisualizer && <PanelCeilingVisualizer results={results} />}
       
       <div className="space-y-4">
         <h2 className="text-xl font-bold px-1">Required Materials</h2>

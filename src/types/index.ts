@@ -1,4 +1,3 @@
-
 export interface CeilingCalculationResults {
   panels: number;
   crossTees: number;
@@ -109,6 +108,8 @@ export interface PanelCeilingCalculationResults {
   width: number;
   panelDirection: 'along_length' | 'along_width';
   sheetLength: number;
+  panelColor: PanelCeilingColor;
+  showVisualizer: boolean;
   
   panels: number;
   topCorners: number;

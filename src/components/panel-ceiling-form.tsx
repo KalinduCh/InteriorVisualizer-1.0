@@ -1,4 +1,3 @@
-
 'use client';
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,13 +18,17 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import type { PanelCeilingCalculationResults } from "@/types";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import type { PanelCeilingCalculationResults, PanelCeilingColor } from "@/types";
 
 const formSchema = z.object({
   length: z.coerce.number().positive({ message: "Length must be a positive number." }).min(1),
   width: z.coerce.number().positive({ message: "Width must be a positive number." }).min(1),
   panelDirection: z.enum(['along_length', 'along_width']).default('along_length'),
   sheetSize: z.enum(['10', '12']).default('10'),
+  panelColor: z.enum(['teak', 'burma-teak', 'kithul', 'silverline', 'matte-white', 'grey-wash', 'nadun']).default('teak'),
+  showVisualizer: z.boolean().default(false),
 
   panelPrice: z.coerce.number().min(0).default(0),
   topCornerPrice: z.coerce.number().min(0).default(0),
@@ -64,6 +67,8 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       width: '' as any,
       panelDirection: 'along_length',
       sheetSize: '10',
+      panelColor: 'teak',
+      showVisualizer: false,
       panelPrice: 0,
       topCornerPrice: 0,
       hCornerPrice: 0,
@@ -143,6 +148,8 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       width,
       panelDirection,
       sheetLength,
+      panelColor: values.panelColor as PanelCeilingColor,
+      showVisualizer: values.showVisualizer,
       panels,
       topCorners,
       hCorners,
@@ -211,6 +218,8 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
       width: '' as any,
       panelDirection: 'along_length',
       sheetSize: '10',
+      panelColor: 'teak',
+      showVisualizer: false,
       panelPrice: 0,
       topCornerPrice: 0,
       hCornerPrice: 0,
@@ -300,6 +309,52 @@ export default function PanelCeilingForm({ onCalculate, onReset }: PanelCeilingF
                         <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="along_length" /></FormControl><FormLabel className="font-normal">Length</FormLabel></FormItem>
                         <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="along_width" /></FormControl><FormLabel className="font-normal">Width</FormLabel></FormItem>
                       </RadioGroup>
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <FormField
+                control={control}
+                name="panelColor"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Sheet Color / Style</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a color" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="teak">Teak</SelectItem>
+                        <SelectItem value="burma-teak">Burma Teak</SelectItem>
+                        <SelectItem value="kithul">Kithul</SelectItem>
+                        <SelectItem value="silverline">Silverline</SelectItem>
+                        <SelectItem value="matte-white">Matte White</SelectItem>
+                        <SelectItem value="grey-wash">Grey Wash</SelectItem>
+                        <SelectItem value="nadun">Nadun</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={control}
+                name="showVisualizer"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <FormLabel>Show Visualizer</FormLabel>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
                     </FormControl>
                   </FormItem>
                 )}
