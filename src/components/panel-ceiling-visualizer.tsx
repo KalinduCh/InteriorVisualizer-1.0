@@ -1,142 +1,88 @@
-
 'use client';
 
 import type { PanelCeilingCalculationResults } from "@/types";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 type PanelCeilingVisualizerProps = {
   results: PanelCeilingCalculationResults | null;
 };
 
-const PVC_PANEL_WIDTH_FT = 10 / 12;
-
-const panelColorMap: Record<string, string> = {
-  'teak': 'bg-yellow-800',
-  'burma-teak': 'bg-amber-700',
-  'kithul': 'bg-gray-800',
-  'silverline': 'bg-gray-200',
-  'matte-white': 'bg-white',
-  'grey-wash': 'bg-gray-400',
-  'nadun': 'bg-orange-900',
-};
-
-const panelVeinMap: Record<string, string> = {
-  'teak': 'bg-[linear-gradient(105deg,transparent_49.5%,#a16207_50%,transparent_50.5%)] opacity-20',
-  'burma-teak': 'bg-[repeating-linear-gradient(180deg,_rgba(0,0,0,0.1),_rgba(0,0,0,0.1)_1px,_transparent_1px,_transparent_5px)]',
-  'kithul': 'bg-[repeating-linear-gradient(120deg,_transparent,_transparent_5px,_#404040_5px,_#404040_10px)] opacity-10',
-  'silverline': 'bg-[repeating-linear-gradient(0deg,_transparent,_transparent_10px,_#a0a0a0_10px,_#a0a0a0_11px)]',
-  'matte-white': '',
-  'grey-wash': 'bg-[linear-gradient(105deg,transparent_49.5%,#71717a_50%,transparent_50.5%)] opacity-10',
-  'nadun': 'bg-[linear-gradient(105deg,transparent_49.5%,#7c2d12_50%,transparent_50.5%)] opacity-20',
-};
-
-const ledGlowMap = {
-    'warm-white': 'shadow-[0_0_25px_8px_rgba(255,214,148,0.6)]',
-    'cool-white': 'shadow-[0_0_25px_8px_rgba(200,220,255,0.7)]',
-}
-
-const Panel = ({ color, direction }: { color: string, direction: 'row' | 'col' }) => (
-    <div className={cn("flex-shrink-0 relative w-full h-full", panelColorMap[color])}>
-        <div className={cn("absolute inset-0", panelVeinMap[color])} />
-        <div className={cn("absolute inset-0 border-black/20", direction === 'row' ? 'border-b' : 'border-r')} />
-    </div>
-);
-
-
 export default function PanelCeilingVisualizer({ results }: PanelCeilingVisualizerProps) {
-  if (!results || !results.length || !results.width) {
-    return (
-      <div className="flex items-center justify-center h-full min-h-[200px] sm:min-h-[400px] bg-card rounded-lg border border-dashed mb-8">
-        <p className="text-muted-foreground text-center p-4">Enter room dimensions to see the ceiling preview.</p>
-      </div>
-    );
-  }
+  if (!results || !results.length || !results.width) return null;
 
-  const { length, width, panelDirection, primaryColor, secondaryColor, designStyle, boxWidthFt, useLed, ledColor } = results;
+  const { length, width, panelDirection, sheetLength } = results;
   const aspectRatio = width / length;
-
-  const panelCoverDimension = panelDirection === 'along_length' ? width : length;
-  const numPanelRows = Math.ceil(panelCoverDimension / PVC_PANEL_WIDTH_FT);
-  const panelRowSize = 100 / numPanelRows;
-
-  const flexDir = panelDirection === 'along_length' ? 'flex-col' : 'flex-row';
-  const panelDim = panelDirection === 'along_length' ? { height: `${panelRowSize}%`, width: '100%' } : { width: `${panelRowSize}%`, height: '100%' };
-  const panelBorderDir = panelDirection === 'along_length' ? 'row' : 'col';
-
-
-  const renderPanels = (count: number, color: string) => (
-      Array.from({ length: count }).map((_, index) => (
-          <div key={`panel-${index}`} style={panelDim} >
-            <Panel color={color} direction={panelBorderDir} />
-          </div>
-      ))
-  );
   
-  const boxWidthPercent = (boxWidthFt / width) * 100;
-  const boxHeightPercent = (boxWidthFt / length) * 100;
+  // Calculate relative sizes for the visualization
+  // Each panel is 1ft wide
+  const panelSpan = panelDirection === 'along_length' ? width : length;
+  const panelLength = panelDirection === 'along_length' ? length : width;
   
-  const innerWidth = 100 - (2 * boxWidthPercent);
-  const innerHeight = 100 - (2 * boxHeightPercent);
-
-  const numBorderPanelsWidth = Math.ceil(boxWidthFt / PVC_PANEL_WIDTH_FT);
-  const numBorderPanelsLength = Math.ceil(boxWidthFt / PVC_PANEL_WIDTH_FT);
-  const numInnerPanels = numPanelRows - (2 * (panelDirection === 'along_length' ? numBorderPanelsLength : numBorderPanelsWidth));
-
+  const numPanels = Math.ceil(panelSpan);
+  const panels = Array.from({ length: numPanels });
+  
+  // Joint calculation
+  const hasJoints = panelLength > sheetLength;
+  const jointPosition = (sheetLength / panelLength) * 100;
 
   return (
-    <div className="mb-8 w-full">
-      <h3 className="text-lg font-semibold text-center mb-2">2D Ceiling Preview</h3>
-      <Card className="relative overflow-hidden w-full" style={{ aspectRatio }}>
-        <CardContent className="p-0 h-full w-full bg-gray-200 dark:bg-gray-800 relative border">
-          
+    <Card className="overflow-hidden border-none shadow-md bg-muted/30">
+      <CardHeader className="py-2 px-4 border-b bg-muted/50">
+        <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Ceiling Layout Preview</CardTitle>
+      </CardHeader>
+      <CardContent className="p-4 flex flex-col items-center justify-center">
+        <div 
+          className="relative bg-background border-2 border-border shadow-inner overflow-hidden flex"
+          style={{ 
+            aspectRatio,
+            width: '100%',
+            maxWidth: '300px',
+            flexDirection: panelDirection === 'along_length' ? 'row' : 'col'
+          }}
+        >
           {/* Panels */}
-          <div className={cn("absolute inset-0 flex", flexDir)}>
-             {designStyle === 'flat' && renderPanels(numPanelRows, primaryColor)}
-             {designStyle === 'box' && secondaryColor && (
-                <div className="w-full h-full relative flex" style={{ flexDirection: flexDir }}>
-                    {/* Top/Left Border */}
-                    <div className="flex" style={{ flexDirection: flexDir, flexBasis: panelDirection === 'along_length' ? `${boxHeightPercent}%` : `${boxWidthPercent}%` }}>
-                       {renderPanels(panelDirection === 'along_length' ? numBorderPanelsLength : numBorderPanelsWidth, secondaryColor)}
-                    </div>
-                    {/* Center Area + Side Borders */}
-                    <div className="flex" style={{ flex: 1, flexDirection: panelDirection === 'along_length' ? 'row' : 'col' }}>
-                        {/* Left/Top Border of Inner Box */}
-                        <div className="flex" style={{ flexDirection: flexDir, flexBasis: panelDirection === 'along_length' ? `${boxWidthPercent}%` : `${boxHeightPercent}%` }}>
-                             {renderPanels(numInnerPanels, secondaryColor)}
-                        </div>
-                        {/* Inner Box */}
-                        <div className="relative flex" style={{ flex: 1, flexDirection: flexDir }}>
-                             {renderPanels(numInnerPanels, primaryColor)}
-                             {useLed && (
-                                <div className={cn(
-                                    "absolute inset-0 border-2 border-transparent",
-                                    ledGlowMap[ledColor]
-                                )} />
-                             )}
-                        </div>
-                        {/* Right/Bottom Border of Inner Box */}
-                        <div className="flex" style={{ flexDirection: flexDir, flexBasis: panelDirection === 'along_length' ? `${boxWidthPercent}%` : `${boxHeightPercent}%` }}>
-                            {renderPanels(numInnerPanels, secondaryColor)}
-                        </div>
-                    </div>
-                     {/* Bottom/Right Border */}
-                    <div className="flex" style={{ flexDirection: flexDir, flexBasis: panelDirection === 'along_length' ? `${boxHeightPercent}%` : `${boxWidthPercent}%` }}>
-                       {renderPanels(panelDirection === 'along_length' ? numBorderPanelsLength : numBorderPanelsWidth, secondaryColor)}
-                    </div>
-                </div>
-             )}
+          {panels.map((_, i) => (
+            <div 
+              key={i} 
+              className={cn(
+                "border-border relative",
+                panelDirection === 'along_length' ? "h-full border-r last:border-r-0" : "w-full border-b last:border-b-0"
+              )}
+              style={panelDirection === 'along_length' ? { flex: 1 } : { height: `${100/numPanels}%` }}
+            >
+              {/* Joint Indicator */}
+              {hasJoints && (
+                <div 
+                  className={cn(
+                    "absolute bg-red-500/40 z-10",
+                    panelDirection === 'along_length' ? "w-full h-0.5 left-0" : "h-full w-0.5 top-0"
+                  )}
+                  style={panelDirection === 'along_length' ? { top: `${jointPosition}%` } : { left: `${jointPosition}%` }}
+                />
+              )}
+            </div>
+          ))}
+
+          {/* Label Overlays */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-10">
+            <span className="text-4xl font-black rotate-[-45deg] uppercase">PVC Panel</span>
           </div>
-
-          {/* Lighting Sheen Overlay */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.3)_0%,rgba(255,255,255,0)_60%)]" />
-
-        </CardContent>
-      </Card>
-      <div className="flex justify-between text-sm text-muted-foreground mt-1 px-1">
-        <span>Length: {length} ft</span>
-        <span>Width: {width} ft</span>
-      </div>
-    </div>
+        </div>
+        
+        <div className="flex gap-4 mt-3 text-[10px] font-bold uppercase tracking-tighter text-muted-foreground">
+          <div className="flex items-center gap-1">
+             <div className="w-2 h-2 border border-border" />
+             <span>1ft Panel</span>
+          </div>
+          {hasJoints && (
+            <div className="flex items-center gap-1">
+               <div className="w-2 h-0.5 bg-red-500/50" />
+               <span>H-Corner Joint</span>
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }
