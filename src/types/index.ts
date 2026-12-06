@@ -108,26 +108,23 @@ export interface PanelCeilingCalculationResults {
   length: number;
   width: number;
   panelDirection: 'along_length' | 'along_width';
+  sheetLength: number;
   
-  primaryColor: PanelCeilingColor,
-  secondaryColor?: PanelCeilingColor,
-  designStyle: 'flat' | 'box';
-  boxWidthFt: number;
-  useLed: boolean;
-  ledColor: 'warm-white' | 'cool-white';
-
   panels: number;
-  mainRunners: number;
-  crossTees: number;
-  wallAngles: number;
-  screws: number;
-  ledStripMeters: number;
+  topCorners: number;
+  giL: number;
+  giC: number;
+  rivets: number;
+  nails: number;
+  gum: number;
+
+  panelsCost: number;
+  topCornersCost: number;
+  giLCost: number;
+  giCCost: number;
+  rivetsCost: number;
+  nailsCost: number;
+  gumCost: number;
   
   totalCost: number;
-  panelsCost: number;
-  mainRunnersCost: number;
-  crossTeesCost: number;
-  wallAnglesCost: number;
-  screwsCost: number;
-  ledStripCost: number;
 }

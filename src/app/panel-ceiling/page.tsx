@@ -7,7 +7,6 @@ import Link from 'next/link';
 import type { PanelCeilingCalculationResults } from '@/types';
 import PanelCeilingForm from '@/components/panel-ceiling-form';
 import PanelCeilingResults from '@/components/panel-ceiling-results';
-import PanelCeilingVisualizer from '@/components/panel-ceiling-visualizer';
 
 export default function PanelCeilingPage() {
   const [results, setResults] = useState<PanelCeilingCalculationResults | null>(null);
@@ -35,10 +34,10 @@ export default function PanelCeilingPage() {
       <main className="flex-grow container mx-auto p-4 md:p-8">
         <div className="text-center mb-10">
           <h2 className="text-4xl md:text-5xl font-extrabold font-headline text-foreground tracking-tight">
-            PVC Panel Ceiling Designer
+            PVC Flat Ceiling Calculator
           </h2>
           <p className="text-lg text-muted-foreground mt-3 max-w-2xl mx-auto">
-            Calculate all the materials required for your i-Panel ceiling project, from the GI framework to the finishing accessories.
+            Accurately estimate materials for flat panel ceilings using standard 10ft/12ft sheets and accessories.
           </p>
         </div>
 
@@ -47,7 +46,6 @@ export default function PanelCeilingPage() {
             <PanelCeilingForm onCalculate={handleCalculate} onReset={handleReset} />
           </div>
           <div className="lg:col-span-3">
-            <PanelCeilingVisualizer results={results} />
             <PanelCeilingResults results={results} />
           </div>
         </div>

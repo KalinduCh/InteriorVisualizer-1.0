@@ -1,7 +1,9 @@
 
+'use client';
+
 import type { PanelCeilingCalculationResults } from "@/types";
 import WallDesignerListItem from "./wall-designer-list-item";
-import { CircleDollarSign, LayoutPanelLeft, Construction, Baseline, Minus, MoveHorizontal, Lightbulb } from "lucide-react";
+import { CircleDollarSign, LayoutPanelLeft, Construction, Baseline, Minus, MoveHorizontal, Package, Pin } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function PanelCeilingResults({ results }: { results: PanelCeilingCalculationResults | null }) {
@@ -14,23 +16,14 @@ export default function PanelCeilingResults({ results }: { results: PanelCeiling
   }
   
   const materials = [
-    { name: `PVC Ceiling Panels`, quantity: results.panels, unit: "panels", description: "Standard 10ft panels", icon: <LayoutPanelLeft className="w-6 h-6 text-primary" />, cost: results.panelsCost },
-    { name: "Main Runners", quantity: results.mainRunners, unit: "bars", description: "12ft GI box bars", icon: <MoveHorizontal className="w-6 h-6 text-primary" />, cost: results.mainRunnersCost },
-    { name: "Cross Tees", quantity: results.crossTees, unit: "bars", description: "12ft GI box bars", icon: <Minus className="w-6 h-6 text-primary" />, cost: results.crossTeesCost },
-    { name: "Wall Angles", quantity: results.wallAngles, unit: "angles", description: "10ft L-shaped angles", icon: <Baseline className="w-6 h-6 text-primary" />, cost: results.wallAnglesCost },
-    { name: "Screws", quantity: results.screws, unit: "screws", description: "For fixing panels to framework", icon: <Construction className="w-6 h-6 text-primary" />, cost: results.screwsCost },
+    { name: `PVC Sheets (1ft x ${results.sheetLength}ft)`, quantity: results.panels, unit: "sheets", description: "Based on SQFT coverage", icon: <LayoutPanelLeft className="w-6 h-6 text-primary" />, cost: results.panelsCost },
+    { name: "Top Corners", quantity: results.topCorners, unit: "pieces", description: "10ft pieces for edges", icon: <Baseline className="w-6 h-6 text-primary" />, cost: results.topCornersCost },
+    { name: "GI L", quantity: results.giL, unit: "pieces", description: "8ft L-sections", icon: <MoveHorizontal className="w-6 h-6 text-primary" />, cost: results.giLCost },
+    { name: "GI C", quantity: results.giC, unit: "pieces", description: "8ft C-sections (SQFT/8)", icon: <Minus className="w-6 h-6 text-primary" />, cost: results.giCCost },
+    { name: "Pop Rivets", quantity: results.rivets, unit: "pcs", description: "150 per 100sqft", icon: <Pin className="w-6 h-6 text-primary" />, cost: results.rivetsCost },
+    { name: "Concrete Nails", quantity: results.nails, unit: "pcs", description: "50 per 100sqft", icon: <Construction className="w-6 h-6 text-primary" />, cost: results.nailsCost },
+    { name: "Powernail Gum", quantity: results.gum, unit: "tubes", description: "1 per 100sqft", icon: <Package className="w-6 h-6 text-primary" />, cost: results.gumCost },
   ];
-
-  if (results.ledStripMeters > 0) {
-      materials.push({
-          name: "LED Strip",
-          quantity: results.ledStripMeters,
-          unit: "meters",
-          description: `For box ceiling (${results.ledColor})`,
-          icon: <Lightbulb className="w-6 h-6 text-primary" />,
-          cost: results.ledStripCost
-      })
-  }
 
   return (
     <div className="mt-8 lg:mt-0">
